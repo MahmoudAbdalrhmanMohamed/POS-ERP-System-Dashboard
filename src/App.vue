@@ -10,9 +10,11 @@ import { useThemeStore } from "@/stores/theme";
 import { useBodyStore } from "@/stores/body";
 import { themeConfigValue } from "@/layouts/default-layout/config/helper";
 import { initializeComponents } from "@/core/plugins/keenthemes";
+import Swal from "sweetalert2"; // or use Element Plus ElMessageBox
+import { usePwaUpdatePrompt } from "@/composables/usePwaUpdate";
 
 export default defineComponent({
-  name: "app",
+  name: "App",
   components: {
     RouterView,
   },
@@ -21,20 +23,32 @@ export default defineComponent({
     const themeStore = useThemeStore();
     const bodyStore = useBodyStore();
 
-    onBeforeMount(() => {
-      // Override the layout config using saved data from localStorage (or static config)
-      configStore.overrideLayoutConfig();
+    const { needRefresh, updateServiceWorker } = usePwaUpdatePrompt();
 
-      // Set theme mode based on configuration
+    onBeforeMount(() => {
+      configStore.overrideLayoutConfig();
       themeStore.setThemeMode(themeConfigValue.value);
     });
 
     onMounted(() => {
       nextTick(() => {
         initializeComponents();
-
-        // Remove the loading class from the body
         bodyStore.removeBodyClassName("page-loading");
+
+        // Show update prompt if needed
+        if (needRefresh.value) {
+          Swal.fire({
+            title: "Update Available",
+            text: "A new version of the dashboard is available. Reload now?",
+            icon: "info",
+            showCancelButton: true,
+            confirmButtonText: "Reload",
+          }).then((result) => {
+            if (result.isConfirmed) {
+              updateServiceWorker.value();
+            }
+          });
+        }
       });
     });
   },
