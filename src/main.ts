@@ -19,6 +19,8 @@ import { initKtIcon } from "@/core/plugins/keenthemes";
 
 import "@/core/plugins/prismjs";
 import "../src/css/index.css";
+import store from "./store";
+import api from "./services/api";
 
 const app = createApp(App);
 
@@ -37,5 +39,8 @@ app.use(i18n);
 app.directive("tooltip", (el) => {
   new Tooltip(el);
 });
+
+app.use(store);
+app.config.globalProperties.$api = api;
 
 app.mount("#app");
