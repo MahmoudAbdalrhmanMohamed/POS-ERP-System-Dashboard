@@ -72,9 +72,7 @@ export default defineConfig({
           },
         ],
       },
-      injectManifest: {
-        maximumFileSizeToCacheInBytes: 50000000,
-      },
+
       workbox: {
         maximumFileSizeToCacheInBytes: 50000000,
         navigateFallback: "/index.html",
