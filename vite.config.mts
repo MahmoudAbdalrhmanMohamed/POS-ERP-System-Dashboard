@@ -72,7 +72,11 @@ export default defineConfig({
           },
         ],
       },
+      injectManifest: {
+        maximumFileSizeToCacheInBytes: 5000000,
+      },
       workbox: {
+        maximumFileSizeToCacheInBytes: 5000000,
         navigateFallback: "/index.html",
         globPatterns: ["**/*.{js,css,html,ico,png,svg,mjs}"], // Precache app shell
         runtimeCaching: [
