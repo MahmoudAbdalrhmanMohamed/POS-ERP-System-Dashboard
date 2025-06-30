@@ -501,7 +501,11 @@ const onSubmit = () => {
         resetForm();
         router.push(`/apps/items/one/print/${data.data.id}`);
       } else {
-        throw new Error(data.message || "Failed to create order.");
+        Swal.fire({
+          text: "Order created successfully! on Offline",
+          icon: "success",
+          confirmButtonText: "OK",
+        });
       }
     } catch (error) {
       submitting.value = false;

@@ -51,8 +51,8 @@ export async function offlineFetch({
       queueRequest({ url, method, headers, body });
       console.warn("[OFFLINE] Request saved for retry:", url);
       return { status: false, offline: true };
+    } else {
+      throw error;
     }
-
-    throw error;
   }
 }
