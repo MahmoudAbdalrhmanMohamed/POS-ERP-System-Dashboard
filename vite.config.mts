@@ -80,6 +80,17 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,ico,png,svg,mjs}"], // Precache app shell
         runtimeCaching: [
           {
+            urlPattern: ({ request }) => request.destination === "document",
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "html-cache",
+              expiration: {
+                maxEntries: 10,
+                maxAgeSeconds: 60 * 60 * 24 * 30, // 30 Days
+              },
+            },
+          },
+          {
             urlPattern: /^https:\/\/pos.megatron-soft\.com\/api\/v1/,
             handler: "NetworkFirst",
             options: {
@@ -92,7 +103,7 @@ export default defineConfig({
               backgroundSync: {
                 name: "api-queue",
                 options: {
-                  maxRetentionTime: 60 * 24 * 60, // 24 Hours in minutes
+                  maxRetentionTime: 60 * 24, // 24 Hours
                 },
               },
             },

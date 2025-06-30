@@ -65,6 +65,7 @@
     "vue-router": "^4.4.0",
     "vue3-apexcharts": "1.5.3",
     "vuex-persistedstate": "^4.1.0",
+    "workbox-background-sync": "^7.3.0",
     "yup": "^1.4.0"
   },
   "devDependencies": {

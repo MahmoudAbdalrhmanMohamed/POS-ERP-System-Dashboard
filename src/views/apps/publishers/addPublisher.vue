@@ -295,6 +295,7 @@ import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { Close } from "@element-plus/icons-vue";
 import addClient from "./addClient.vue";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const { t } = useI18n();
 const formRef = ref(null);
@@ -466,22 +467,32 @@ const onSubmit = () => {
         })),
       };
 
-      const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/orders`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
-          body: JSON.stringify(payload),
-        },
-      );
+      // const response = await fetch(
+      //   `${import.meta.env.VITE_APP_API_URL_NEW}/orders`,
+      //   {
+      //     method: "POST",
+      //     headers: {
+      //       "Content-Type": "application/json",
+      //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+      //     },
+      //     body: JSON.stringify(payload),
+      //   },
+      // );
 
-      const data = await response.json();
+      const data = await offlineFetch({
+        url: `${import.meta.env.VITE_APP_API_URL_NEW}/orders`,
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      // const data = await response.json();
       submitting.value = false;
 
-      if (response.ok && data?.status) {
+      if (data?.status) {
         Swal.fire({
           text: "Order created successfully!",
           icon: "success",

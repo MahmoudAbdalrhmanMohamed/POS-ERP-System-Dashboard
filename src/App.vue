@@ -12,6 +12,7 @@ import { themeConfigValue } from "@/layouts/default-layout/config/helper";
 import { initializeComponents } from "@/core/plugins/keenthemes";
 import Swal from "sweetalert2"; // or use Element Plus ElMessageBox
 import { usePwaUpdatePrompt } from "@/composables/usePwaUpdate";
+import { initGlobalQueueSync } from "@/utils/offlineFetchQueue.js";
 
 export default defineComponent({
   name: "App",
@@ -35,6 +36,7 @@ export default defineComponent({
         initializeComponents();
         bodyStore.removeBodyClassName("page-loading");
 
+        initGlobalQueueSync();
         // Show update prompt if needed
         if (needRefresh.value) {
           Swal.fire({
