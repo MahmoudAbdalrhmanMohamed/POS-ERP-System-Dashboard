@@ -506,6 +506,8 @@ const onSubmit = () => {
           icon: "success",
           confirmButtonText: "OK",
         });
+        resetForm();
+        router.push(`/apps/items/one/print/${data.data.id}`);
       }
     } catch (error) {
       submitting.value = false;
