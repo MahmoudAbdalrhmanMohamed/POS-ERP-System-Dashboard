@@ -19,8 +19,8 @@ import { initKtIcon } from "@/core/plugins/keenthemes";
 
 import "@/core/plugins/prismjs";
 import "../src/css/index.css";
-import store from "./store";
-import api from "./services/api";
+import store from "./store/index.js";
+import api from "./services/api.js";
 
 const app = createApp(App);
 
