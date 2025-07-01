@@ -139,6 +139,7 @@ import debounce from "lodash.debounce";
 import Swal from "sweetalert2";
 import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import { useRouter } from "vue-router";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const router = useRouter();
 const load = ref(false);
@@ -289,40 +290,29 @@ const deleteArtist = async (id) => {
 
   if (confirmResult.isConfirmed) {
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/clients/${id}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
+      const data = await offlineFetch({
+        url: `${import.meta.env.VITE_APP_API_URL_NEW}/clients/${id}`,
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
         },
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to delete clients");
-      }
-
-      // Refresh the table after deletion
-      await fetching();
-
-      Swal.fire({
-        title: "Deleted!",
-        text: "The clients has been deleted successfully.",
-        icon: "success",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
+        showMessages: true,
+        queueOnApiErrors: true,
       });
+
+      fetching();
     } catch (error) {
       console.error("Error deleting clients:", error);
-      Swal.fire({
-        title: "Error!",
-        text: error.message || "Failed to delete the clients",
-        icon: "error",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-danger" },
-      });
+      // Only show error if online (offline errors are handled by offlineFetch)
+      if (navigator.onLine) {
+        Swal.fire({
+          title: "Error!",
+          text: error.message || "Failed to delete the clients",
+          icon: "error",
+          confirmButtonText: "OK",
+          customClass: { confirmButton: "btn btn-danger" },
+        });
+      }
     }
   }
 };
@@ -346,47 +336,36 @@ const deleteSelectedArtists = async () => {
 
   if (confirmResult.isConfirmed) {
     try {
-      // Delete all selected artists in parallel
+      // Process all selected artists
       const deletePromises = selectedIds.value.map((id) =>
-        fetch(`${import.meta.env.VITE_APP_API_URL_NEW}/clients/${id}`, {
+        offlineFetch({
+          url: `${import.meta.env.VITE_APP_API_URL_NEW}/clients/${id}`,
           method: "DELETE",
           headers: {
             Authorization: `Bearer ${localStorage.getItem("authToken")}`,
           },
+          showMessages: false, // We'll show a single message for bulk operations
+          queueOnApiErrors: true,
         }),
       );
 
-      const responses = await Promise.all(deletePromises);
+      await Promise.all(deletePromises);
 
-      // Check if any deletion failed
-      const failedDeletions = responses.filter((response) => !response.ok);
-      if (failedDeletions.length > 0) {
-        const errorData = await failedDeletions[0].json();
-        throw new Error(errorData.message || "Failed to delete some clients.");
-      }
-
-      // Refresh the table after deletion
-      await fetching();
-
-      // Clear the selected IDs
+      // If online and successful, refresh the table
+      fetching();
       selectedIds.value = [];
-
-      Swal.fire({
-        title: "Deleted!",
-        text: "The selected clients have been deleted successfully.",
-        icon: "success",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
     } catch (error) {
       console.error("Error deleting selected clients:", error);
-      Swal.fire({
-        title: "Error!",
-        text: error.message || "Failed to delete some clients",
-        icon: "error",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-danger" },
-      });
+      // Only show error if online (offline errors are handled by offlineFetch)
+      if (navigator.onLine) {
+        Swal.fire({
+          title: "Error!",
+          text: error.message || "Failed to delete some clients",
+          icon: "error",
+          confirmButtonText: "OK",
+          customClass: { confirmButton: "btn btn-danger" },
+        });
+      }
     }
   }
 };
@@ -407,23 +386,31 @@ const allowCredit = async (id) => {
 
   if (confirmResult.isConfirmed) {
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/clients/${id}/allow-credit`,
-        {
-          method: "PATCH",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
+      const data = await offlineFetch({
+        url: `${import.meta.env.VITE_APP_API_URL_NEW}/clients/${id}/allow-credit`,
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
         },
-      );
+      });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to allow clients");
-      }
+      // const response = await fetch(
+      //   `${import.meta.env.VITE_APP_API_URL_NEW}/clients/${id}/allow-credit`,
+      //   {
+      //     method: "PATCH",
+      //     headers: {
+      //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+      //     },
+      //   },
+      // );
+
+      // if (!response.ok) {
+      //   const errorData = await response.json();
+      //   throw new Error(errorData.message || "Failed to allow clients");
+      // }
 
       // Refresh the table after deletion
-      await fetching();
+      fetching();
 
       Swal.fire({
         title: "allowed!",

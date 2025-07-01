@@ -136,6 +136,7 @@ import AddCustomerModal from "@/components/modals/forms/AddUserModal.vue";
 import RestUserPasswordModal from "@/components/modals/forms/RestUserPasswordModal.vue";
 import UpdateUserModal from "@/components/modals/forms/UpdateUserModal.vue";
 import { useRouter } from "vue-router";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const load = ref(false);
 
@@ -219,15 +220,24 @@ const deleteCustomer = async (id) => {
 
   if (confirmResult.isConfirmed) {
     try {
-      await useFetch(
-        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/roles/${id}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
+      await offlineFetch({
+        url: `${import.meta.env.VITE_APP_API_URL_NEW}/roles/${id}`,
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
         },
-      );
+        showMessages: true,
+        queueOnApiErrors: true,
+      });
+      // await useFetch(
+      //   `${import.meta.env.VITE_APP_API_URL_MEGATRON}/roles/${id}`,
+      //   {
+      //     method: "DELETE",
+      //     headers: {
+      //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+      //     },
+      //   },
+      // );
 
       tableData.value = tableData.value.filter(
         (customer) => customer.id !== id,
@@ -277,11 +287,20 @@ const deleteSelectedCustomers = async () => {
     try {
       await Promise.all(
         selectedIds.value.map((id) =>
-          useFetch(`${import.meta.env.VITE_APP_API_URL_MEGATRON}/roles/${id}`, {
+          // useFetch(`${import.meta.env.VITE_APP_API_URL_MEGATRON}/roles/${id}`, {
+          //   method: "DELETE",
+          //   headers: {
+          //     Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          //   },
+          // }),
+          offlineFetch({
+            url: `${import.meta.env.VITE_APP_API_URL_NEW}/roles/${id}`,
             method: "DELETE",
             headers: {
               Authorization: `Bearer ${localStorage.getItem("authToken")}`,
             },
+            showMessages: true,
+            queueOnApiErrors: true,
           }),
         ),
       );

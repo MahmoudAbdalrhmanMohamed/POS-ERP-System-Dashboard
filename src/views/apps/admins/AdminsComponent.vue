@@ -135,6 +135,8 @@ import RestUserPasswordModal from "@/components/modals/forms/RestUserPasswordMod
 import UpdateUserModal from "@/components/modals/forms/UpdateUserModal.vue";
 import { useRouter } from "vue-router";
 const load = ref(false);
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
+
 
 const currentUser = ref(null);
 const selectedIds = ref([]);
@@ -227,30 +229,39 @@ const deleteCustomer = async (id) => {
 
   if (confirmResult.isConfirmed) {
     try {
-      await useFetch(
-        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/admins/${id}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
+      await   offlineFetch({
+        url: `${import.meta.env.VITE_APP_API_URL_NEW}/admins/${id}`,
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
         },
-      );
-
-      tableData.value = tableData.value.filter(
-        (customer) => customer.id !== id,
-      );
-      initCustomers.value = initCustomers.value.filter(
-        (customer) => customer.id !== id,
-      );
-
-      Swal.fire({
-        title: "Deleted!",
-        text: "The admin has been deleted.",
-        icon: "success",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
+        showMessages: true,
+        queueOnApiErrors: true,
       });
+      // await useFetch(
+      //   `${import.meta.env.VITE_APP_API_URL_MEGATRON}/admins/${id}`,
+      //   {
+      //     method: "DELETE",
+      //     headers: {
+      //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+      //     },
+      //   },
+      // );
+
+      // tableData.value = tableData.value.filter(
+      //   (customer) => customer.id !== id,
+      // );
+      // initCustomers.value = initCustomers.value.filter(
+      //   (customer) => customer.id !== id,
+      // );
+      fetching();
+      // Swal.fire({
+      //   title: "Deleted!",
+      //   text: "The admin has been deleted.",
+      //   icon: "success",
+      //   confirmButtonText: "OK",
+      //   customClass: { confirmButton: "btn btn-primary" },
+      // });
     } catch (error) {
       console.error("Error deleted admin:", error);
       Swal.fire({
@@ -285,32 +296,42 @@ const deleteSelectedCustomers = async () => {
     try {
       await Promise.all(
         selectedIds.value.map((id) =>
-          useFetch(
-            `${import.meta.env.VITE_APP_API_URL_MEGATRON}/admins/${id}`,
-            {
-              method: "DELETE",
-              headers: {
-                Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-              },
+          // useFetch(
+          //   `${import.meta.env.VITE_APP_API_URL_MEGATRON}/admins/${id}`,
+          //   {
+          //     method: "DELETE",
+          //     headers: {
+          //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          //     },
+          //   },
+          // ),
+          offlineFetch({
+            url: `${import.meta.env.VITE_APP_API_URL_NEW}/admins/${id}`,
+            method: "DELETE",
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
             },
-          ),
+            showMessages: true,
+            queueOnApiErrors: true,
+          }),
         ),
       );
+      fetching();
 
-      tableData.value = tableData.value.filter(
-        (customer) => !selectedIds.value.includes(customer.id),
-      );
-      initCustomers.value = initCustomers.value.filter(
-        (customer) => !selectedIds.value.includes(customer.id),
-      );
+      // tableData.value = tableData.value.filter(
+      //   (customer) => !selectedIds.value.includes(customer.id),
+      // );
+      // initCustomers.value = initCustomers.value.filter(
+      //   (customer) => !selectedIds.value.includes(customer.id),
+      // );
 
-      Swal.fire({
-        title: "Deleted!",
-        text: "The selected admins have been delete.",
-        icon: "success",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
+      // Swal.fire({
+      //   title: "Deleted!",
+      //   text: "The selected admins have been delete.",
+      //   icon: "success",
+      //   confirmButtonText: "OK",
+      //   customClass: { confirmButton: "btn btn-primary" },
+      // });
       selectedIds.value = [];
     } catch (error) {
       console.error("Error deleting selected admins:", error);

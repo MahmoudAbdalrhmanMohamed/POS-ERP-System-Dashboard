@@ -137,6 +137,8 @@ import Swal from "sweetalert2";
 import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import Stars from "@/components/StarsWithoutText.vue";
 import { useRouter } from "vue-router";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
+
 
 const dataVal = ref();
 
@@ -279,30 +281,41 @@ const deletePublisher = async (id) => {
 
   if (confirmResult.isConfirmed) {
     try {
-      await useFetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/report-monthly/${id}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
+
+      await offlineFetch({
+        url: `${import.meta.env.VITE_APP_API_URL_NEW}/report-monthly/${id}`,
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
         },
-      );
-
-      tableData.value = tableData.value.filter(
-        (publisher) => publisher.id !== id,
-      );
-      initPublishers.value = initPublishers.value.filter(
-        (publisher) => publisher.id !== id,
-      );
-
-      Swal.fire({
-        title: "Deleted!",
-        text: "The report has been deleted.",
-        icon: "success",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
+        showMessages: true,
+        queueOnApiErrors: true,
       });
+      fetching();
+      // await useFetch(
+      //   `${import.meta.env.VITE_APP_API_URL_NEW}/report-monthly/${id}`,
+      //   {
+      //     method: "DELETE",
+      //     headers: {
+      //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+      //     },
+      //   },
+      // );
+
+      // tableData.value = tableData.value.filter(
+      //   (publisher) => publisher.id !== id,
+      // );
+      // initPublishers.value = initPublishers.value.filter(
+      //   (publisher) => publisher.id !== id,
+      // );
+
+      // Swal.fire({
+      //   title: "Deleted!",
+      //   text: "The report has been deleted.",
+      //   icon: "success",
+      //   confirmButtonText: "OK",
+      //   customClass: { confirmButton: "btn btn-primary" },
+      // });
     } catch (error) {
       console.error("Error deleting report:", error);
       Swal.fire({
@@ -337,32 +350,43 @@ const deleteSelectedPublishers = async () => {
     try {
       await Promise.all(
         selectedIds.value.map((id) =>
-          useFetch(
-            `${import.meta.env.VITE_APP_API_URL_NEW}/report-monthly/${id}`,
-            {
-              method: "DELETE",
-              headers: {
-                Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-              },
-            },
-          ),
+
+        offlineFetch({
+        url: `${import.meta.env.VITE_APP_API_URL_NEW}/report-monthly/${id}`,
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+        showMessages: true,
+        queueOnApiErrors: true,
+      })
+          // useFetch(
+          //   `${import.meta.env.VITE_APP_API_URL_NEW}/report-monthly/${id}`,
+          //   {
+          //     method: "DELETE",
+          //     headers: {
+          //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          //     },
+          //   },
+          // ),
         ),
       );
 
-      tableData.value = tableData.value.filter(
-        (publisher) => !selectedIds.value.includes(publisher.id),
-      );
-      initPublishers.value = initPublishers.value.filter(
-        (publisher) => !selectedIds.value.includes(publisher.id),
-      );
+      // tableData.value = tableData.value.filter(
+      //   (publisher) => !selectedIds.value.includes(publisher.id),
+      // );
+      // initPublishers.value = initPublishers.value.filter(
+      //   (publisher) => !selectedIds.value.includes(publisher.id),
+      // );
+      fetching()
 
-      Swal.fire({
-        title: "Deleted!",
-        text: "The selected reports have been deleted.",
-        icon: "success",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
+      // Swal.fire({
+      //   title: "Deleted!",
+      //   text: "The selected reports have been deleted.",
+      //   icon: "success",
+      //   confirmButtonText: "OK",
+      //   customClass: { confirmButton: "btn btn-primary" },
+      // });
       selectedIds.value = [];
     } catch (error) {
       console.error("Error deleting selected reports:", error);

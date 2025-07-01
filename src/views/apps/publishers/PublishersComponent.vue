@@ -155,6 +155,7 @@ import Swal from "sweetalert2";
 import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import Stars from "@/components/StarsWithoutText.vue";
 import { useRouter } from "vue-router";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const router = useRouter();
 const load = ref(false);
@@ -294,11 +295,11 @@ const fetching = async (page = 1) => {
   }
 };
 
-// Delete a single publisher
+// Delete a single order
 const deletePublisher = async (id) => {
   const confirmResult = await Swal.fire({
     title: "Are you sure?",
-    text: "You are about to delete this orders.",
+    text: "You are about to delete this order.",
     icon: "warning",
     showCancelButton: true,
     confirmButtonText: "Yes, delete it!",
@@ -311,45 +312,36 @@ const deletePublisher = async (id) => {
 
   if (confirmResult.isConfirmed) {
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/orders/${id}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
+      const data = await offlineFetch({
+        url: `${import.meta.env.VITE_APP_API_URL_NEW}/orders/${id}`,
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
         },
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to delete orders");
-      }
-
-      // Refresh the table after deletion
-      await fetching();
-
-      Swal.fire({
-        title: "Deleted!",
-        text: "The orders has been deleted successfully.",
-        icon: "success",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
+        showMessages: true,
+        queueOnApiErrors: true,
       });
+
+      // If online and successful, refresh the table
+      fetching();
+     
     } catch (error) {
-      console.error("Error deleting orders:", error);
-      Swal.fire({
-        title: "Error!",
-        text: error.message || "Failed to delete the orders",
-        icon: "error",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-danger" },
-      });
+      console.error("Error deleting order:", error);
+      // Only show error if online (offline errors are handled by offlineFetch)
+      if (navigator.onLine) {
+        Swal.fire({
+          title: "Error!",
+          text: error.message || "Failed to delete the order",
+          icon: "error",
+          confirmButtonText: "OK",
+          customClass: { confirmButton: "btn btn-danger" },
+        });
+      }
     }
   }
 };
 
-// Delete multiple publishers
+// Delete multiple orders
 const deleteSelectedPublishers = async () => {
   if (!selectedIds.value.length) return;
 
@@ -368,51 +360,40 @@ const deleteSelectedPublishers = async () => {
 
   if (confirmResult.isConfirmed) {
     try {
-      // Delete all selected publishers in parallel
+      // Process all selected orders
       const deletePromises = selectedIds.value.map((id) =>
-        fetch(`${import.meta.env.VITE_APP_API_URL_NEW}/orders/${id}`, {
+        offlineFetch({
+          url: `${import.meta.env.VITE_APP_API_URL_NEW}/orders/${id}`,
           method: "DELETE",
           headers: {
             Authorization: `Bearer ${localStorage.getItem("authToken")}`,
           },
+          showMessages: false, // We'll show a single message for bulk operations
+          queueOnApiErrors: true,
         }),
       );
 
-      const responses = await Promise.all(deletePromises);
+      await Promise.all(deletePromises);
 
-      // Check if any deletion failed
-      const failedDeletions = responses.filter((response) => !response.ok);
-      if (failedDeletions.length > 0) {
-        const errorData = await failedDeletions[0].json();
-        throw new Error(errorData.message || "Failed to delete some orders.");
-      }
-
-      // Refresh the table after deletion
-      await fetching();
-
-      // Clear the selected IDs
+      // If online and successful, refresh the table
+      fetching();
       selectedIds.value = [];
-
-      Swal.fire({
-        title: "Deleted!",
-        text: "The selected orders have been deleted successfully.",
-        icon: "success",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
+     
     } catch (error) {
       console.error("Error deleting selected orders:", error);
-      Swal.fire({
-        title: "Error!",
-        text: error.message || "Failed to delete some orders",
-        icon: "error",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-danger" },
-      });
+      // Only show error if online (offline errors are handled by offlineFetch)
+      if (navigator.onLine) {
+        Swal.fire({
+          title: "Error!",
+          text: error.message || "Failed to delete some orders",
+          icon: "error",
+          confirmButtonText: "OK",
+          customClass: { confirmButton: "btn btn-danger" },
+        });
+      }
     }
   }
 };
-
 // Handle item selection
 const onItemSelect = (selectedItems) => {
   selectedIds.value = selectedItems;

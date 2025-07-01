@@ -119,6 +119,8 @@ import debounce from "lodash.debounce";
 import Swal from "sweetalert2";
 import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import { useRouter } from "vue-router";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
+
 
 const router = useRouter();
 const load = ref(false);
@@ -246,31 +248,41 @@ const deleteGenre = async (id) => {
 
   if (confirmResult.isConfirmed) {
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/suppliers/${id}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
-        },
-      );
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to delete suppliers");
-      }
+      offlineFetch({
+        url: `${import.meta.env.VITE_APP_API_URL_NEW}/suppliers/${id}`,
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+        showMessages: true,
+        queueOnApiErrors: true,
+      });
+      // const response = await fetch(
+      //   `${import.meta.env.VITE_APP_API_URL_NEW}/suppliers/${id}`,
+      //   {
+      //     method: "DELETE",
+      //     headers: {
+      //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+      //     },
+      //   },
+      // );
+
+      // if (!response.ok) {
+      //   const errorData = await response.json();
+      //   throw new Error(errorData.message || "Failed to delete suppliers");
+      // }
 
       // Refresh the table after deletion
-      await fetching();
+      fetching();
 
-      Swal.fire({
-        title: "Deleted!",
-        text: "The suppliers has been deleted successfully.",
-        icon: "success",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
+      // Swal.fire({
+      //   title: "Deleted!",
+      //   text: "The suppliers has been deleted successfully.",
+      //   icon: "success",
+      //   confirmButtonText: "OK",
+      //   customClass: { confirmButton: "btn btn-primary" },
+      // });
     } catch (error) {
       console.error("Error deleting suppliers:", error);
       Swal.fire({
@@ -305,12 +317,21 @@ const deleteSelectedGenres = async () => {
     try {
       // Delete all selected genres in parallel
       const deletePromises = selectedIds.value.map((id) =>
-        fetch(`${import.meta.env.VITE_APP_API_URL_NEW}/suppliers/${id}`, {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
-        }),
+      offlineFetch({
+        url: `${import.meta.env.VITE_APP_API_URL_NEW}/suppliers/${id}`,
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+        showMessages: true,
+        queueOnApiErrors: true,
+      })
+      //   fetch(`${import.meta.env.VITE_APP_API_URL_NEW}/suppliers/${id}`, {
+      //     method: "DELETE",
+      //     headers: {
+      //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+      //     },
+      //   }),
       );
 
       const responses = await Promise.all(deletePromises);
@@ -325,7 +346,7 @@ const deleteSelectedGenres = async () => {
       }
 
       // Refresh the table after deletion
-      await fetching();
+      fetching();
 
       // Clear the selected IDs
       selectedIds.value = [];

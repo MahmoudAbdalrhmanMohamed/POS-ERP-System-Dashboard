@@ -144,6 +144,7 @@ import Swal from "sweetalert2";
 import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import { useRouter } from "vue-router";
 import ClientSearchModal from "./addClientWith.vue";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const router = useRouter();
 const load = ref(false);
@@ -300,23 +301,15 @@ const allowCredit = async (id) => {
 
   if (confirmResult.isConfirmed) {
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/clients/${id}/allow-credit`,
-        {
-          method: "PATCH",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
+      const data = await offlineFetch({
+        url: `${import.meta.env.VITE_APP_API_URL_NEW}/clients/${id}/allow-credit`,
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
         },
-      );
+      });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to allow clients");
-      }
-
-      // Refresh the table after deletion
-      await fetching();
+      fetching();
 
       Swal.fire({
         title: "allowed!",
@@ -377,7 +370,7 @@ const deleteSelectedArtists = async () => {
       }
 
       // Refresh the table after deletion
-      await fetching();
+      fetching();
 
       // Clear the selected IDs
       selectedIds.value = [];

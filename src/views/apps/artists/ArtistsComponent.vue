@@ -118,6 +118,7 @@ import debounce from "lodash.debounce";
 import Swal from "sweetalert2";
 import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import { useRouter } from "vue-router";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const router = useRouter();
 const load = ref(false);
@@ -245,31 +246,41 @@ const deleteArtist = async (id) => {
 
   if (confirmResult.isConfirmed) {
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/categories/${id}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
+      const data = await offlineFetch({
+        url: `${import.meta.env.VITE_APP_API_URL_NEW}/categories/${id}`,
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
         },
-      );
+        showMessages: true,
+        queueOnApiErrors: true,
+      });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to delete categories");
-      }
+      // const response = await fetch(
+      //   `${import.meta.env.VITE_APP_API_URL_NEW}/categories/${id}`,
+      //   {
+      //     method: "DELETE",
+      //     headers: {
+      //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+      //     },
+      //   },
+      // );
+
+      // if (!response.ok) {
+      //   const errorData = await response.json();
+      //   throw new Error(errorData.message || "Failed to delete categories");
+      // }
 
       // Refresh the table after deletion
-      await fetching();
+      fetching();
 
-      Swal.fire({
-        title: "Deleted!",
-        text: "The categories has been deleted successfully.",
-        icon: "success",
-        confirmButtonText: "OK",
-        customClass: { confirmButton: "btn btn-primary" },
-      });
+      // Swal.fire({
+      //   title: "Deleted!",
+      //   text: "The categories has been deleted successfully.",
+      //   icon: "success",
+      //   confirmButtonText: "OK",
+      //   customClass: { confirmButton: "btn btn-primary" },
+      // });
     } catch (error) {
       console.error("Error deleting categories:", error);
       Swal.fire({
@@ -304,12 +315,23 @@ const deleteSelectedArtists = async () => {
     try {
       // Delete all selected artists in parallel
       const deletePromises = selectedIds.value.map((id) =>
-        fetch(`${import.meta.env.VITE_APP_API_URL_NEW}/categories/${id}`, {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
-        }),
+
+       offlineFetch({
+        url: `${import.meta.env.VITE_APP_API_URL_NEW}/categories/${id}`,
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+        showMessages: true,
+        queueOnApiErrors: true,
+      })
+
+        // fetch(`${import.meta.env.VITE_APP_API_URL_NEW}/categories/${id}`, {
+        //   method: "DELETE",
+        //   headers: {
+        //     Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        //   },
+        // }),
       );
 
       const responses = await Promise.all(deletePromises);
@@ -324,7 +346,7 @@ const deleteSelectedArtists = async () => {
       }
 
       // Refresh the table after deletion
-      await fetching();
+      fetching();
 
       // Clear the selected IDs
       selectedIds.value = [];
