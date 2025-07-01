@@ -1,5 +1,4 @@
 import { ElMessage } from "element-plus";
-import Swal from "sweetalert2";
 
 const QUEUE_KEY = "offline-api-queue";
 
@@ -29,12 +28,10 @@ export async function flushQueue() {
 
       // Show success message if available
       if (data?.status && data?.message) {
-        Swal.fire({
-          icon: "success",
-          title: "Synced!",
-          text: data.message,
-          timer: 3000,
-          showConfirmButton: true,
+        ElMessage({
+          message: data.message,
+          type: "success",
+          duration: 3000,
         });
       }
     } catch (error) {
@@ -43,12 +40,10 @@ export async function flushQueue() {
       // Show error message if available
       const errorMsg =
         error?.data?.message || error.message || "Failed to sync request";
-      Swal.fire({
-        icon: "error",
-        title: "Sync Failed",
-        text: errorMsg,
-        timer: 3000,
-        showConfirmButton: true,
+      ElMessage({
+        message: errorMsg,
+        type: "error",
+        duration: 3000,
       });
     }
   }
@@ -58,12 +53,10 @@ export async function flushQueue() {
 
 export function initGlobalQueueSync() {
   window.addEventListener("online", () => {
-    Swal.fire({
-      title: "Connection Restored",
-      text: "Syncing your offline actions...",
-      icon: "info",
-      timer: 2000,
-      showConfirmButton: true,
+    ElMessage({
+      message: "Connection restored. Syncing your offline actions...",
+      type: "info",
+      duration: 2000,
     });
     flushQueue();
   });
@@ -84,9 +77,11 @@ export async function offlineFetch({
       res = await fetch(url, { method, headers, body });
       data = await res.json();
       // If online and queueOnApiErrors is false, throw the error to show API response
-      const error = new Error(data?.message || `API error: ${res.status}`);
-      error.data = data;
-      throw error;
+      if (!res.ok) {
+        const error = new Error(data?.message || `API error: ${res.status}`);
+        error.data = data;
+        throw error;
+      }
     }
 
     // Queue if offline OR if online but queueOnApiErrors is true
@@ -94,14 +89,12 @@ export async function offlineFetch({
       queueRequest({ url, method, headers, body });
 
       if (showMessages) {
-        Swal.fire({
-          icon: "warning",
-          title: !navigator.onLine ? "Offline" : "API Error",
-          text: !navigator.onLine
+        ElMessage({
+          message: !navigator.onLine
             ? "Your request has been queued and will be sent when you reconnect."
             : "Your request will be retried later due to API error.",
-          timer: 3000,
-          showConfirmButton: false,
+          type: "warning",
+          duration: 3000,
         });
       }
 
@@ -115,29 +108,25 @@ export async function offlineFetch({
 
     // Success handling
     if (showMessages && data?.status && data?.message) {
-      Swal.fire({
-        icon: "success",
-        title: "Success",
-        text: data.message,
-        timer: 3000,
-        showConfirmButton: false,
+      ElMessage({
+        message: data.message,
+        type: "success",
+        duration: 3000,
       });
     }
 
     return data;
   } catch (error) {
-    console.log(2);
     // Handle network errors (fetch failures)
     if (!navigator.onLine) {
       queueRequest({ url, method, headers, body });
 
       if (showMessages) {
-        Swal.fire({
-          icon: "warning",
-          title: "Offline",
-          text: "Your request has been queued and will be sent when you reconnect.",
-          timer: 3000,
-          showConfirmButton: false,
+        ElMessage({
+          message:
+            "Your request has been queued and will be sent when you reconnect.",
+          type: "warning",
+          duration: 3000,
         });
       }
 
@@ -151,12 +140,10 @@ export async function offlineFetch({
 
     // For online errors (API errors when queueOnApiErrors is false), show the actual API response
     if (showMessages) {
-      Swal.fire({
-        icon: "error",
-        title: "Error",
-        text: error?.data?.message || error.message || "Request failed",
-        timer: 3000,
-        showConfirmButton: false,
+      ElMessage({
+        message: error?.data?.message || error.message || "Request failed",
+        type: "error",
+        duration: 3000,
       });
     }
 
