@@ -27,7 +27,7 @@
             v-if="themeMode === 'light' && layout === 'light-header'"
             alt="Logo"
             :src="getAssetPath('media/logos/default.svg')"
-            class="h-20px h-lg-30px app-sidebar-logo-default theme-light-show"
+            class="h-20px h-lg-30px app-sidebar-logo-default theme-light-show rounded-lg"
           />
           <img
             v-if="
@@ -36,7 +36,7 @@
             "
             alt="Logo"
             :src="getAssetPath('media/logos/default-dark.svg')"
-            class="h-20px h-lg-30px app-sidebar-logo-default"
+            class="h-20px h-lg-30px app-sidebar-logo-default rounded-lg"
           />
         </router-link>
       </div>
@@ -57,7 +57,11 @@
         <!--begin::Mobile logo-->
         <div class="d-flex align-items-center flex-grow-1 flex-lg-grow-0">
           <router-link to="/" class="d-lg-none">
-            <img alt="Logo" :src="getAssetPath('logo.webp')" class="w-50px" />
+            <img
+              alt="Logo"
+              :src="getAssetPath('logo.webp')"
+              class="w-50px rounded-lg"
+            />
           </router-link>
         </div>
         <!--end::Mobile logo-->
