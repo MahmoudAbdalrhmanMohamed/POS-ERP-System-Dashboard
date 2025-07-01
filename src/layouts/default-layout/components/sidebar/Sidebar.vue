@@ -4,7 +4,7 @@
     v-if="displaySidebar"
     ref="sidebarRef"
     id="kt_app_sidebar"
-    class="app-sidebar flex-column pt-8"
+    class="app-sidebar flex-column pt-8 overflow-hidden md:overflow-auto"
     data-kt-drawer="true"
     data-kt-drawer-name="app-sidebar"
     data-kt-drawer-activate="{default: true, lg: false}"

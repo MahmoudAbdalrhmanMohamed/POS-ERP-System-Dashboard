@@ -139,6 +139,7 @@ import * as Yup from "yup";
 import { useI18n } from "vue-i18n";
 import { ElButton, ElIcon } from "element-plus";
 import { Loading } from "@element-plus/icons-vue";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const router = useRouter();
 const route = useRoute();
@@ -243,32 +244,46 @@ const onSubmitUpdate = async (values) => {
       city: values.city,
     };
 
-    const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/clients/${route.params.updateClient}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-        body: JSON.stringify(payload),
+    const data = await offlineFetch({
+      url: `${import.meta.env.VITE_APP_API_URL_NEW}/clients/${route.params.updateClient}`,
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
-    );
+      body: JSON.stringify(payload),
+    });
 
-    const data = await response.json();
-
-    if (response.ok && data?.status) {
-      Swal.fire({
-        text: data.message || t("clientUpdated"),
-        icon: "success",
-        buttonsStyling: true,
-        confirmButtonText: t("okGotIt"),
-      }).then(() => {
-        router.replace({ name: "apps-clients-all" });
-      });
-    } else {
-      throw new Error(data?.message || t("updateFailed"));
+    if (navigator.onLine) {
+      router.replace({ name: "apps-clients-all" });
     }
+
+    // const response = await fetch(
+    //   `${import.meta.env.VITE_APP_API_URL_NEW}/clients/${route.params.updateClient}`,
+    //   {
+    //     method: "PUT",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    //     },
+    //     body: JSON.stringify(payload),
+    //   },
+    // );
+
+    // const data = await response.json();
+
+    // if (response.ok && data?.status) {
+    //   Swal.fire({
+    //     text: data.message || t("clientUpdated"),
+    //     icon: "success",
+    //     buttonsStyling: true,
+    //     confirmButtonText: t("okGotIt"),
+    //   }).then(() => {
+    //     router.replace({ name: "apps-clients-all" });
+    //   });
+    // } else {
+    //   throw new Error(data?.message || t("updateFailed"));
+    // }
   } catch (error) {
     Swal.fire({
       text: error.message,

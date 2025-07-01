@@ -2,6 +2,7 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    searchsuppliers: "Search Suppliers",
     "El-Minya": "El-Minya",
     elMinya: "El-Minya",
     "Beni Suef": "Beni Suef",
@@ -888,6 +889,7 @@ const messages = {
     serviceDetails: "Service Details",
   },
   ar: {
+    searchsuppliers: "البحث عن الموردين",
     "El-Minya": "المنيا",
     elMinya: "المنيا",
     "Beni Suef": "بني سويف",

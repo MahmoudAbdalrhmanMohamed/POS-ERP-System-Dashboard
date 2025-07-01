@@ -93,34 +93,6 @@
       </div>
 
       <!-- Role Dropdown -->
-      <!-- <div class="fv-row mb-10">
-        <label class="form-label fs-6 fw-bold text-gray-900">{{
-          $t("role")
-        }}</label>
-        <Field
-          tabindex="5"
-          as="select"
-          class="form-select form-select-lg form-control-solid"
-          name="role"
-        >
-          <template v-if="roles?.data?.data">
-            <option
-              v-for="role in roles.data.data"
-              :value="role.id"
-              :key="role.id"
-            >
-              {{ role.name }}
-            </option>
-          </template>
-        </Field>
-        <div class="fv-plugins-message-container">
-          <div class="fv-help-block">
-            <ErrorMessage name="role" />
-          </div>
-        </div>
-      </div> -->
-
-      <!-- Role Dropdown -->
       <div class="fv-row mb-10">
         <label class="form-label fs-6 fw-bold text-gray-900">{{
           $t("role")
@@ -186,6 +158,7 @@ import { Field, Form as VForm, ErrorMessage } from "vee-validate";
 import * as Yup from "yup";
 import { useFetch } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const { locale } = useI18n();
 const roles = ref([]);
@@ -226,51 +199,67 @@ const onSubmitLogin = async (values) => {
   try {
     loading.value = true;
 
-    // Make the API request using fetch
-    const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/admins`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-        body: JSON.stringify(values),
+    const data = await offlineFetch({
+      url: `${import.meta.env.VITE_APP_API_URL_NEW}/admins`,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
-    );
+      body: JSON.stringify(values),
+    });
 
-    // Parse the JSON response
-    const data = await response.json();
-
-    // Handle the success case
-    if (data?.status) {
-      loading.value = false;
-      Swal.fire({
-        text: data.message || "Admin successfully added!",
-        icon: "success",
-        buttonsStyling: false,
-        confirmButtonText: "Ok, got it!",
-        heightAuto: false,
-        customClass: {
-          confirmButton: "btn fw-semibold btn-light-primary",
-        },
-      }).then(() => {
-        router.push({ name: "apps-admins-all" });
-      });
-    } else {
-      loading.value = false;
-      // Handle the error case
-      Swal.fire({
-        text: data?.message || "Failed to add admin.",
-        icon: "error",
-        buttonsStyling: false,
-        confirmButtonText: "Try again!",
-        heightAuto: false,
-        customClass: {
-          confirmButton: "btn fw-semibold btn-light-danger",
-        },
-      });
+    if (navigator.onLine) {
+      router.push({ name: "apps-admins-all" });
     }
+
+    // old
+
+    // // Make the API request using fetch
+    // const response = await fetch(
+    //   `${import.meta.env.VITE_APP_API_URL_MEGATRON}/admins`,
+    //   {
+    //     method: "POST",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    //     },
+    //     body: JSON.stringify(values),
+    //   },
+    // );
+
+    // // Parse the JSON response
+    // const data = await response.json();
+
+    // // Handle the success case
+    // if (data?.status) {
+    //   loading.value = false;
+    //   Swal.fire({
+    //     text: data.message || "Admin successfully added!",
+    //     icon: "success",
+    //     buttonsStyling: false,
+    //     confirmButtonText: "Ok, got it!",
+    //     heightAuto: false,
+    //     customClass: {
+    //       confirmButton: "btn fw-semibold btn-light-primary",
+    //     },
+    //   }).then(() => {
+    //     router.push({ name: "apps-admins-all" });
+    //   });
+    // } else {
+    //   loading.value = false;
+    //   // Handle the error case
+    //   Swal.fire({
+    //     text: data?.message || "Failed to add admin.",
+    //     icon: "error",
+    //     buttonsStyling: false,
+    //     confirmButtonText: "Try again!",
+    //     heightAuto: false,
+    //     customClass: {
+    //       confirmButton: "btn fw-semibold btn-light-danger",
+    //     },
+    //   });
+    // }
   } catch (error) {
     loading.value = false;
     // Catch and display errors

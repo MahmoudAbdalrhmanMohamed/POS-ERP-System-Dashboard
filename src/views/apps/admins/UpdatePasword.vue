@@ -112,6 +112,7 @@ import { Field, Form as VForm, ErrorMessage } from "vee-validate";
 import * as Yup from "yup";
 import { useFetch } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const { locale } = useI18n();
 const router = useRouter();
@@ -149,37 +150,56 @@ const onSubmitPassword = async (values) => {
   }
 
   try {
-    const response = await useFetch(
-      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/admins/${route.params.id}/update-password`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-        body: JSON.stringify({
-          password_current: values.currentPassword,
-          password: values.newPassword,
-          password_confirmation: values.confirmPassword,
-        }),
+    const data = await offlineFetch({
+      url: `${import.meta.env.VITE_APP_API_URL_MEGATRON}/admins/${route.params.id}/update-password`,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
-    ).json();
+      body: JSON.stringify({
+        password_current: values.currentPassword,
+        password: values.newPassword,
+        password_confirmation: values.confirmPassword,
+      }),
+    });
 
-    // Ensure proper response handling
-    if (response.data?.value?.status) {
-      Swal.fire({
-        text: "Password updated successfully!",
-        icon: "success",
-        confirmButtonText: "Ok, got it!",
-      }).then(() => {
-        localStorage.removeItem("authToken");
+    if(navigator.onLine){
+      localStorage.removeItem("authToken");
         router.push("/sign-in");
-      });
-    } else {
-      throw new Error(
-        response.data?.value?.message || "Failed to update password.",
-      );
     }
+
+    // const response = await useFetch(
+    //   `${import.meta.env.VITE_APP_API_URL_MEGATRON}/admins/${route.params.id}/update-password`,
+    //   {
+    //     method: "POST",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    //     },
+    //     body: JSON.stringify({
+    //       password_current: values.currentPassword,
+    //       password: values.newPassword,
+    //       password_confirmation: values.confirmPassword,
+    //     }),
+    //   },
+    // ).json();
+
+    // // Ensure proper response handling
+    // if (response.data?.value?.status) {
+    //   Swal.fire({
+    //     text: "Password updated successfully!",
+    //     icon: "success",
+    //     confirmButtonText: "Ok, got it!",
+    //   }).then(() => {
+    //     localStorage.removeItem("authToken");
+    //     router.push("/sign-in");
+    //   });
+    // } else {
+    //   throw new Error(
+    //     response.data?.value?.message || "Failed to update password.",
+    //   );
+    // }
   } catch (error) {
     Swal.fire({
       text: error.message || "Something went wrong!",

@@ -184,6 +184,7 @@ import { ElMessage } from "element-plus";
 import * as Yup from "yup";
 import { Loading } from "@element-plus/icons-vue";
 import { useI18n } from "vue-i18n";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const { t } = useI18n();
 const router = useRouter();
@@ -444,27 +445,41 @@ const onSubmit = async () => {
       payload.reference_number = formData.value.reference_number;
     }
 
-    // Make API request
-    const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/products`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-        body: JSON.stringify(payload),
+    const data = await offlineFetch({
+      url: `${import.meta.env.VITE_APP_API_URL_NEW}/products`,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
-    );
+      body: JSON.stringify(payload),
+    });
 
-    const data = await response.json();
-
-    if (response.ok && data?.status) {
-      ElMessage.success(data.message || t("success.productAdded"));
+    if (navigator.onLine) {
       router.push({ name: "apps-products-all" });
-    } else {
-      throw new Error(data?.message || t("errors.addProductFailed"));
     }
+
+    // Make API request
+    // const response = await fetch(
+    //   `${import.meta.env.VITE_APP_API_URL_NEW}/products`,
+    //   {
+    //     method: "POST",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    //     },
+    //     body: JSON.stringify(payload),
+    //   },
+    // );
+
+    // const data = await response.json();
+
+    // if (response.ok && data?.status) {
+    //   ElMessage.success(data.message || t("success.productAdded"));
+    //   router.push({ name: "apps-products-all" });
+    // } else {
+    //   throw new Error(data?.message || t("errors.addProductFailed"));
+    // }
   } catch (error) {
     ElMessage.error(error.message || t("errors.genericError"));
   } finally {

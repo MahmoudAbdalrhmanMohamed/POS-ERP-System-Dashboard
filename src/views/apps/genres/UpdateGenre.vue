@@ -57,6 +57,7 @@ import { ElMessage } from "element-plus";
 import * as Yup from "yup";
 import { Loading } from "@element-plus/icons-vue";
 import { useI18n } from "vue-i18n";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const { t } = useI18n();
 const router = useRouter();
@@ -137,30 +138,47 @@ const onSubmitUpdate = async () => {
     // Validate form
     await supplierForm.value.validate();
 
-    // Make API request
-    const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/suppliers/${formData.value.id}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-        body: JSON.stringify({
-          name: formData.value.name,
-          contact: formData.value.contact,
-        }),
+    const data = await offlineFetch({
+      url: `${import.meta.env.VITE_APP_API_URL_NEW}/suppliers/${formData.value.id}`,
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
-    );
+      body: JSON.stringify({
+        name: formData.value.name,
+        contact: formData.value.contact,
+      }),
+    });
 
-    const data = await response.json();
-
-    if (response.ok && data?.status) {
-      ElMessage.success(data.message || t("supplierUpdated"));
+    if (navigator.onLine) {
       router.push({ name: "apps-suppliers-all" });
-    } else {
-      throw new Error(data?.message || t("updateFailed"));
     }
+
+    // Make API request
+    // const response = await fetch(
+    //   `${import.meta.env.VITE_APP_API_URL_NEW}/suppliers/${formData.value.id}`,
+    //   {
+    //     method: "PUT",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    //     },
+    //     body: JSON.stringify({
+    //       name: formData.value.name,
+    //       contact: formData.value.contact,
+    //     }),
+    //   },
+    // );
+
+    // const data = await response.json();
+
+    // if (response.ok && data?.status) {
+    //   ElMessage.success(data.message || t("supplierUpdated"));
+    //   router.push({ name: "apps-suppliers-all" });
+    // } else {
+    //   throw new Error(data?.message || t("updateFailed"));
+    // }
   } catch (error) {
     ElMessage.error(error.message || t("somethingWentWrong"));
   } finally {

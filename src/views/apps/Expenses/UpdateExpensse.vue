@@ -79,6 +79,7 @@ import { ref, reactive, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { ElMessage } from "element-plus";
 import { Loading } from "@element-plus/icons-vue";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const router = useRouter();
 const route = useRoute();
@@ -165,27 +166,41 @@ const onSubmitUpdate = async () => {
       amount: Number(formData.amount),
     };
 
-    // Make API request
-    const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/expenses/${route.params.id}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-        body: JSON.stringify(payload),
+    const data = await offlineFetch({
+      url: `${import.meta.env.VITE_APP_API_URL_NEW}/expenses/${route.params.id}`,
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
-    );
+      body: JSON.stringify(payload),
+    });
 
-    const data = await response.json();
-
-    if (response.ok && data?.status) {
-      ElMessage.success(data.message || "Expense updated successfully");
+    if (navigator.onLine) {
       router.push({ name: "apps-expensses-all" });
-    } else {
-      throw new Error(data?.message || "Failed to update expense");
     }
+
+    // Make API request
+    // const response = await fetch(
+    //   `${import.meta.env.VITE_APP_API_URL_NEW}/expenses/${route.params.id}`,
+    //   {
+    //     method: "PUT",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    //     },
+    //     body: JSON.stringify(payload),
+    //   },
+    // );
+
+    // const data = await response.json();
+
+    // if (response.ok && data?.status) {
+    //   ElMessage.success(data.message || "Expense updated successfully");
+    //   router.push({ name: "apps-expensses-all" });
+    // } else {
+    //   throw new Error(data?.message || "Failed to update expense");
+    // }
   } catch (error) {
     ElMessage.error(error.message || "Something went wrong");
   } finally {

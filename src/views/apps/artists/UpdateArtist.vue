@@ -73,6 +73,7 @@ import Swal from "sweetalert2/dist/sweetalert2.js";
 import { Field, Form as VForm, ErrorMessage } from "vee-validate";
 import * as Yup from "yup";
 import { useI18n } from "vue-i18n";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const router = useRouter();
 const route = useRoute();
@@ -161,32 +162,46 @@ const onSubmitUpdate = async (values) => {
       payload.name = values[`name_${code}`];
     });
 
-    const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/categories/${route.params.updateArtist}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-        body: JSON.stringify(payload),
+    const data = await offlineFetch({
+      url: `${import.meta.env.VITE_APP_API_URL_NEW}/categories/${route.params.updateArtist}`,
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
-    );
+      body: JSON.stringify(payload),
+    });
 
-    const data = await response.json();
-
-    if (response.ok && data?.status) {
-      Swal.fire({
-        text: data.message || t("artistUpdated"),
-        icon: "success",
-        buttonsStyling: true,
-        confirmButtonText: t("okGotIt"),
-      }).then(() => {
-        router.replace({ name: "apps-artists-all" });
-      });
-    } else {
-      throw new Error(data?.message || t("updateFailed"));
+    if (navigator.onLine) {
+      router.replace({ name: "apps-artists-all" });
     }
+
+    // const response = await fetch(
+    //   `${import.meta.env.VITE_APP_API_URL_NEW}/categories/${route.params.updateArtist}`,
+    //   {
+    //     method: "PUT",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    //     },
+    //     body: JSON.stringify(payload),
+    //   },
+    // );
+
+    // const data = await response.json();
+
+    // if (response.ok && data?.status) {
+    //   Swal.fire({
+    //     text: data.message || t("artistUpdated"),
+    //     icon: "success",
+    //     buttonsStyling: true,
+    //     confirmButtonText: t("okGotIt"),
+    //   }).then(() => {
+    //     router.replace({ name: "apps-artists-all" });
+    //   });
+    // } else {
+    //   throw new Error(data?.message || t("updateFailed"));
+    // }
   } catch (error) {
     Swal.fire({
       text: error.message,

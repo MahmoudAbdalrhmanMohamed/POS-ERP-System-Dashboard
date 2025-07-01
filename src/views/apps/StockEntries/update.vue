@@ -205,6 +205,7 @@ import { useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { Close } from "@element-plus/icons-vue";
 import { ElMessage } from "element-plus";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const { t } = useI18n();
 const router = useRouter();
@@ -356,8 +357,9 @@ const onSubmit = async () => {
 
     const method = isEditMode.value ? "PUT" : "POST";
 
-    const response = await fetch(url, {
-      method,
+    const data = await offlineFetch({
+      url: url,
+      method: method,
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${localStorage.getItem("authToken")}`,
@@ -365,18 +367,31 @@ const onSubmit = async () => {
       body: JSON.stringify(payload),
     });
 
-    const data = await response.json();
-
-    if (response.ok && data?.status) {
-      ElMessage.success(
-        isEditMode.value
-          ? "Stock entry updated successfully!"
-          : "Stock entry added successfully!",
-      );
+    if (navigator.onLine) {
       router.push({ name: "apps-stock-all" });
-    } else {
-      throw new Error(data.message || "Failed to process stock entry");
     }
+
+    // const response = await fetch(url, {
+    //   method,
+    //   headers: {
+    //     "Content-Type": "application/json",
+    //     Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    //   },
+    //   body: JSON.stringify(payload),
+    // });
+
+    // const data = await response.json();
+
+    // if (response.ok && data?.status) {
+    //   ElMessage.success(
+    //     isEditMode.value
+    //       ? "Stock entry updated successfully!"
+    //       : "Stock entry added successfully!",
+    //   );
+    //   router.push({ name: "apps-stock-all" });
+    // } else {
+    //   throw new Error(data.message || "Failed to process stock entry");
+    // }
   } catch (error) {
     ElMessage.error(error.message || "Something went wrong!");
   } finally {

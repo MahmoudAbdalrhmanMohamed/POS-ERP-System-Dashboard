@@ -294,32 +294,47 @@ const onSubmitPayment = async () => {
       notes: paymentData.notes,
     };
 
-    const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/payments/${route.params.id}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-        body: JSON.stringify(payload),
+    const data = await offlineFetch({
+      url: `${import.meta.env.VITE_APP_API_URL_NEW}/payments/${route.params.id}`,
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
-    );
+      body: JSON.stringify(payload),
+    });
 
-    const data = await response.json();
-    if (response.ok && data?.status) {
-      await Swal.fire({
-        title: t("success"),
-        text: data.message || t("paymentAddedSuccessfully"),
-        icon: "success",
-        confirmButtonText: t("ok"),
-      });
-
+    if (navigator.onLine) {
       resetForm();
       router.push({ name: "apps-payments-all" });
-    } else {
-      throw new Error(data?.message || t("paymentFailed"));
     }
+
+    // const response = await fetch(
+    //   `${import.meta.env.VITE_APP_API_URL_NEW}/payments/${route.params.id}`,
+    //   {
+    //     method: "PUT",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    //     },
+    //     body: JSON.stringify(payload),
+    //   },
+    // );
+
+    // const data = await response.json();
+    // if (response.ok && data?.status) {
+    //   await Swal.fire({
+    //     title: t("success"),
+    //     text: data.message || t("paymentAddedSuccessfully"),
+    //     icon: "success",
+    //     confirmButtonText: t("ok"),
+    //   });
+
+    //   resetForm();
+    //   router.push({ name: "apps-payments-all" });
+    // } else {
+    //   throw new Error(data?.message || t("paymentFailed"));
+    // }
   } catch (error) {
     Swal.fire({
       title: t("error"),

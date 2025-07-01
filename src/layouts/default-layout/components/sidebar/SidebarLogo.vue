@@ -1,8 +1,11 @@
 <template>
   <!--begin::Logo-->
-  <div class="app-sidebar-logo mb-4 px-6" id="kt_app_sidebar_logo">
+  <div
+    class="app-sidebar-logo flex items-center justify-center mb-4 px-6"
+    id="kt_app_sidebar_logo"
+  >
     <!--begin::Logo image-->
-    <router-link class="m-auto" to="/">
+    <router-link to="/">
       <img
         v-if="
           layout === 'dark-sidebar' ||
@@ -10,18 +13,18 @@
         "
         alt="Logo"
         :src="getAssetPath('logo.webp')"
-        class="w-80px m-auto app-sidebar-logo-default"
+        class="w-70px app-sidebar-logo-default rounded-lg"
       />
       <img
         v-if="themeMode === 'light' && layout === 'light-sidebar'"
         alt="Logo"
         :src="getAssetPath('logo.webp')"
-        class="w-50px m-auto app-sidebar-logo-default"
+        class="w-50px app-sidebar-logo-default rounded-lg"
       />
       <img
         alt="Logo"
         :src="getAssetPath('logo.webp')"
-        class="w-40px m-auto app-sidebar-logo-minimize"
+        class="w-40px app-sidebar-logo-minimize rounded-lg"
       />
     </router-link>
     <!--end::Logo image-->
@@ -30,7 +33,7 @@
       v-if="sidebarToggleDisplay"
       ref="toggleRef"
       id="kt_app_sidebar_toggle"
-      class="app-sidebar-toggle btn btn-icon btn-shadow btn-sm btn-color-muted btn-active-color-primary h-30px w-30px position-absolute top-50 start-100 translate-middle rotate"
+      class="app-sidebar-toggle btn btn-icon btn-shadow btn-sm btn-color-muted btn-active-color-primary h-30px w-30px position-absolute top-50 start-[19rem] translate-middle rotate"
       data-kt-toggle="true"
       data-kt-toggle-state="active"
       data-kt-toggle-target="body"

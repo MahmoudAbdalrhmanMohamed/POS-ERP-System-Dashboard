@@ -109,11 +109,7 @@
               <label class="form-label fs-6 fw-bold text-gray-900">{{
                 $t("Price")
               }}</label>
-              <el-input-number
-                v-model="productPrice"
-                :min="0"
-                class="w-full"
-              />
+              <el-input-number v-model="productPrice" :min="0" class="w-full" />
             </div>
             <el-button
               type="primary"
@@ -196,6 +192,7 @@ import Swal from "sweetalert2";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { Close } from "@element-plus/icons-vue";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const { t } = useI18n();
 const formRef = ref(null);
@@ -341,32 +338,47 @@ const onSubmit = () => {
         })),
       };
 
-      const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/stock-entries`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
-          body: JSON.stringify(payload),
+      const data = await offlineFetch({
+        url: `${import.meta.env.VITE_APP_API_URL_NEW}/stock-entries`,
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
         },
-      );
+        body: JSON.stringify(payload),
+      });
 
-      const data = await response.json();
-      submitting.value = false;
-
-      if (response.ok && data?.status) {
-        Swal.fire({
-          text: "Stock added successfully!",
-          icon: "success",
-          confirmButtonText: "OK",
-        });
+      if (navigator.onLine) {
         resetForm();
         router.push({ name: "apps-stock-all" });
-      } else {
-        throw new Error(data.message || "Failed to add stock.");
       }
+
+      // const response = await fetch(
+      //   `${import.meta.env.VITE_APP_API_URL_NEW}/stock-entries`,
+      //   {
+      //     method: "POST",
+      //     headers: {
+      //       "Content-Type": "application/json",
+      //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+      //     },
+      //     body: JSON.stringify(payload),
+      //   },
+      // );
+
+      // const data = await response.json();
+      // submitting.value = false;
+
+      // if (response.ok && data?.status) {
+      //   Swal.fire({
+      //     text: "Stock added successfully!",
+      //     icon: "success",
+      //     confirmButtonText: "OK",
+      //   });
+      //   resetForm();
+      //   router.push({ name: "apps-stock-all" });
+      // } else {
+      //   throw new Error(data.message || "Failed to add stock.");
+      // }
     } catch (error) {
       submitting.value = false;
       Swal.fire({

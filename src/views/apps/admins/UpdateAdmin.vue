@@ -157,6 +157,7 @@ import * as Yup from "yup";
 import { useFetch } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 const { locale } = useI18n();
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const loading = ref(true);
 const roles = ref([]);
@@ -255,46 +256,62 @@ const onSubmitUpdate = async (values) => {
   }
 
   try {
-    const { data } = await useFetch(
-      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/admins/${route.params.updateAdmin}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-        body: JSON.stringify(values),
+    const data = await offlineFetch({
+      url: `${import.meta.env.VITE_APP_API_URL_NEW}/admins/${route.params.updateAdmin}`,
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
-    ).json();
+      body: JSON.stringify(values),
+    });
 
-    if (data.value?.status) {
-      Swal.fire({
-        text: data.value.message,
-        icon: "success",
-        confirmButtonText: "Ok, got it!",
-      }).then(() => {
-        router.replace({ name: "apps-admins-all" });
-      });
-    } else if (data.value?.errors) {
-      // Handle server-side validation errors
-      const errors = data.value.errors;
-      Object.entries(errors).forEach(([field, messages]) => {
-        // Show errors dynamically
-        VForm.setFieldError(field, messages.join(", "));
-      });
-
-      Swal.fire({
-        text: data.value?.message || "Validation error occurred.",
-        icon: "error",
-        confirmButtonText: "Try again!",
-      });
-    } else {
-      Swal.fire({
-        text: data.value?.message || "Unexpected error occurred.",
-        icon: "error",
-        confirmButtonText: "Try again!",
-      });
+    if (navigator.onLine) {
+      router.replace({ name: "apps-admins-all" });
     }
+
+    // old
+
+    // const { data } = await useFetch(
+    //   `${import.meta.env.VITE_APP_API_URL_MEGATRON}/admins/${route.params.updateAdmin}`,
+    //   {
+    //     method: "PUT",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    //     },
+    //     body: JSON.stringify(values),
+    //   },
+    // ).json();
+
+    // if (data.value?.status) {
+    //   Swal.fire({
+    //     text: data.value.message,
+    //     icon: "success",
+    //     confirmButtonText: "Ok, got it!",
+    //   }).then(() => {
+    //     router.replace({ name: "apps-admins-all" });
+    //   });
+    // } else if (data.value?.errors) {
+    //   // Handle server-side validation errors
+    //   const errors = data.value.errors;
+    //   Object.entries(errors).forEach(([field, messages]) => {
+    //     // Show errors dynamically
+    //     VForm.setFieldError(field, messages.join(", "));
+    //   });
+
+    //   Swal.fire({
+    //     text: data.value?.message || "Validation error occurred.",
+    //     icon: "error",
+    //     confirmButtonText: "Try again!",
+    //   });
+    // } else {
+    //   Swal.fire({
+    //     text: data.value?.message || "Unexpected error occurred.",
+    //     icon: "error",
+    //     confirmButtonText: "Try again!",
+    //   });
+    // }
   } catch (error) {
     console.error("Error occurred:", error); // Log the error
     Swal.fire({

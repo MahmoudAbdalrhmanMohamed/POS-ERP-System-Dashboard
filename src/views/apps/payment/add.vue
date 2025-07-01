@@ -120,6 +120,7 @@ import Swal from "sweetalert2";
 import { ElButton, ElDatePicker, ElInput } from "element-plus";
 import { Loading } from "@element-plus/icons-vue";
 import { useRoute, useRouter } from "vue-router";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 // Localization
 const { t } = useI18n();
@@ -186,37 +187,56 @@ const onSubmitPayment = async () => {
       notes: paymentData.notes,
     };
 
-    const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/payments`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-        body: JSON.stringify(payload),
+    const data = await offlineFetch({
+      url: `${import.meta.env.VITE_APP_API_URL_NEW}/payments`,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
-    );
+      body: JSON.stringify(payload),
+    });
 
-    const data = await response.json();
-    if (response.ok && data?.status) {
-      await Swal.fire({
-        title: t("success"),
-        text: data.message || t("paymentAddedSuccessfully"),
-        icon: "success",
-        confirmButtonText: t("ok"),
-      });
-
-      // Reset form
+    if (navigator.onLine) {
       selectedClient.value = null;
       paymentData.amount = "";
       paymentData.payment_method = "";
       paymentData.notes = "";
       paymentData.payment_date = new Date().toISOString().split("T")[0];
       router.push({ name: "apps-payments-all" });
-    } else {
-      throw new Error(data?.message || t("paymentFailed"));
     }
+
+    // const response = await fetch(
+    //   `${import.meta.env.VITE_APP_API_URL_NEW}/payments`,
+    //   {
+    //     method: "POST",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    //     },
+    //     body: JSON.stringify(payload),
+    //   },
+    // );
+
+    // const data = await response.json();
+    // if (response.ok && data?.status) {
+    //   await Swal.fire({
+    //     title: t("success"),
+    //     text: data.message || t("paymentAddedSuccessfully"),
+    //     icon: "success",
+    //     confirmButtonText: t("ok"),
+    //   });
+
+    //   // Reset form
+    //   selectedClient.value = null;
+    //   paymentData.amount = "";
+    //   paymentData.payment_method = "";
+    //   paymentData.notes = "";
+    //   paymentData.payment_date = new Date().toISOString().split("T")[0];
+    //   router.push({ name: "apps-payments-all" });
+    // } else {
+    //   throw new Error(data?.message || t("paymentFailed"));
+    // }
   } catch (error) {
     Swal.fire({
       title: t("error"),

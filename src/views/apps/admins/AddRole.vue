@@ -84,6 +84,7 @@ import Swal from "sweetalert2/dist/sweetalert2.js";
 import { Field, Form as VForm, ErrorMessage } from "vee-validate";
 import * as Yup from "yup";
 import { useFetch } from "@vueuse/core";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const router = useRouter();
 const submitButton = ref(null);
@@ -106,37 +107,54 @@ const onSubmitRole = async (values) => {
   }
 
   try {
-    console.log(values.nameInEnglish, values.nameInArabic);
-    const { data } = await useFetch(
-      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/roles`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-        body: JSON.stringify({
-          name: { en: values.nameInEnglish, ar: values.nameInArabic },
-        }),
+    const data = await offlineFetch({
+      url: `${import.meta.env.VITE_APP_API_URL_NEW}/roles`,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
-    ).json();
+      body: JSON.stringify({
+        name: { en: values.nameInEnglish, ar: values.nameInArabic },
+      }),
+    });
 
-    if (data.value.status) {
-      Swal.fire({
-        text: "Role successfully added!",
-        icon: "success",
-        buttonsStyling: false,
-        confirmButtonText: "Ok, got it!",
-        heightAuto: false,
-        customClass: {
-          confirmButton: "btn fw-semibold btn-light-primary",
-        },
-      }).then(() => {
-        router.push({ name: "apps-roles-all" });
-      });
-    } else {
-      throw new Error(data.message || "Failed to add role");
+    if (navigator.onLine) {
+      router.push({ name: "apps-roles-all" });
     }
+
+    // old
+
+    // const { data } = await useFetch(
+    //   `${import.meta.env.VITE_APP_API_URL_MEGATRON}/roles`,
+    //   {
+    //     method: "POST",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    //     },
+    //     body: JSON.stringify({
+    //       name: { en: values.nameInEnglish, ar: values.nameInArabic },
+    //     }),
+    //   },
+    // ).json();
+
+    // if (data.value.status) {
+    //   Swal.fire({
+    //     text: "Role successfully added!",
+    //     icon: "success",
+    //     buttonsStyling: false,
+    //     confirmButtonText: "Ok, got it!",
+    //     heightAuto: false,
+    //     customClass: {
+    //       confirmButton: "btn fw-semibold btn-light-primary",
+    //     },
+    //   }).then(() => {
+    //     router.push({ name: "apps-roles-all" });
+    //   });
+    // } else {
+    //   throw new Error(data.message || "Failed to add role");
+    // }
   } catch (error) {
     Swal.fire({
       text: error.message || "Something went wrong!",

@@ -27,7 +27,6 @@
               class="upload-demo"
               :limit="1"
               :auto-upload="false"
-              
               list-type="picture-card"
               :on-change="handleUpload"
               :on-preview="handlePreview"
@@ -80,6 +79,7 @@ import Swal from "sweetalert2";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useFetch } from "@vueuse/core";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const router = useRouter();
 const { locale } = useI18n();
@@ -178,36 +178,57 @@ const submit = async () => {
         return;
       }
 
-      const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_MEGATRON}/auth/image`,
-        {
-          method: "POST",
-          body: formDataToSend,
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
+      const data = await offlineFetch({
+        url: `${import.meta.env.VITE_APP_API_URL_NEW}/auth/image`,
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
         },
-      );
+        body: formDataToSend,
+      });
 
-      const result = await response.json();
-      loading.value = false;
-
-      if (response.ok && result.status) {
-        Swal.fire({
-          text: "Photo updated successfully!",
-          icon: "success",
-          confirmButtonText: "OK",
-        });
+      if(navigator.onLine){
         resetForm();
         localStorage.removeItem("authToken");
         router.push("/sign-in");
-      } else {
-        throw new Error(result.message || "Update failed");
       }
+
+
+
+      // old
+
+      // const response = await fetch(
+      //   `${import.meta.env.VITE_APP_API_URL_MEGATRON}/auth/image`,
+      //   {
+      //     method: "POST",
+      //     body: formDataToSend,
+      //     headers: {
+      //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+      //     },
+      //   },
+      // );
+
+
+
+      // const result = await response.json();
+      // loading.value = false;
+
+      // if (response.ok && result.status) {
+      //   Swal.fire({
+      //     text: "Photo updated successfully!",
+      //     icon: "success",
+      //     confirmButtonText: "OK",
+      //   });
+      //   resetForm();
+      //   localStorage.removeItem("authToken");
+      //   router.push("/sign-in");
+      // } else {
+      //   throw new Error(result.message || "Update failed");
+      // }
     } catch (error) {
       loading.value = false;
       Swal.fire({
-        text:"Failed to update photo. Please try again.",
+        text: "Failed to update photo. Please try again.",
         icon: "error",
         confirmButtonText: "Retry",
       });

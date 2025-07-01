@@ -224,6 +224,7 @@ import Swal from "sweetalert2";
 import { useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { Close } from "@element-plus/icons-vue";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const { t } = useI18n();
 const formRef = ref(null);
@@ -442,15 +443,14 @@ const onSubmitUpdate = () => {
       calculateGrandTotal();
 
       // Prepare the payload according to backend requirements
+
       const payload = {
-        client_id: formData.value.client_id,
-        // client_phone: formData.value.client_phone,
-        // client_name: formData.value.client_name,
-        // client_address: formData.value.client_address,
-        // client_city: formData.value.client_city,
-        discount: formData.value.discount,
+        client_id: clientFound.value ? formData.value.client_id : null,
+        discount:
+          formData.value.discount === null ? 0 : formData.value.discount,
         total: formData.value.total,
-        delivery: formData.value.delivery,
+        delivery:
+          formData.value.delivery === null ? 0 : formData.value.delivery,
         products: formData.value.products.map((product) => ({
           id: product.id,
           quantity: product.quantity,
@@ -459,30 +459,22 @@ const onSubmitUpdate = () => {
         })),
       };
 
-      const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/orders/${route.params.updatePublisher}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-          },
-          body: JSON.stringify(payload),
+      const data = await offlineFetch({
+        url: `${import.meta.env.VITE_APP_API_URL_NEW}/orders/${route.params.updatePublisher}`,
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
         },
-      );
+        body: JSON.stringify(payload),
+      });
 
-      const data = await response.json();
+      // const data = await response.json();
       submitting.value = false;
 
-      if (response.ok && data?.status) {
-        Swal.fire({
-          text: "Order updated successfully!",
-          icon: "success",
-          confirmButtonText: "OK",
-        });
+      if (navigator.onLine) {
+        resetForm();
         router.push(`/apps/items/one/print/${data.data.id}`);
-      } else {
-        throw new Error(data?.message || "Failed to update order.");
       }
     } catch (error) {
       submitting.value = false;

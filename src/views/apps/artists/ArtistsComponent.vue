@@ -71,9 +71,9 @@
       >
         <!-- Name Column -->
         <template v-slot:name="{ row: artist }">{{ artist.name }}</template>
-        <template v-slot:numberOfProducts="{ row: artist }">{{
+        <!-- <template v-slot:numberOfProducts="{ row: artist }">{{
           artist.numberOfProducts
-        }}</template>
+        }}</template> -->
         <!-- Actions Column -->
         <template v-slot:actions="{ row: artist }">
           <a
@@ -141,12 +141,12 @@ const tableHeader = ref([
     sortEnabled: true,
     columnWidth: 175,
   },
-  {
-    columnName: "numberOfProducts",
-    columnLabel: "numberOfProducts",
-    sortEnabled: true,
-    columnWidth: 175,
-  },
+  // {
+  //   columnName: "numberOfProducts",
+  //   columnLabel: "numberOfProducts",
+  //   sortEnabled: true,
+  //   columnWidth: 175,
+  // },
 
   {
     columnName: "Actions",

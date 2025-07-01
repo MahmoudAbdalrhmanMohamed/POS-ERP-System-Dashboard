@@ -456,9 +456,11 @@ const onSubmit = () => {
       // Prepare payload based on whether client exists or is new
       const payload = {
         client_id: clientFound.value ? formData.value.client_id : null,
-        discount: formData.value.discount,
+        discount:
+          formData.value.discount === null ? 0 : formData.value.discount,
         total: formData.value.total,
-        delivery: formData.value.delivery,
+        delivery:
+          formData.value.delivery === null ? 0 : formData.value.delivery,
         products: formData.value.products.map((product) => ({
           id: product.id,
           quantity: product.quantity,
@@ -466,18 +468,6 @@ const onSubmit = () => {
           note: product.note || "",
         })),
       };
-
-      // const response = await fetch(
-      //   `${import.meta.env.VITE_APP_API_URL_NEW}/orders`,
-      //   {
-      //     method: "POST",
-      //     headers: {
-      //       "Content-Type": "application/json",
-      //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-      //     },
-      //     body: JSON.stringify(payload),
-      //   },
-      // );
 
       const data = await offlineFetch({
         url: `${import.meta.env.VITE_APP_API_URL_NEW}/orders`,
@@ -492,20 +482,7 @@ const onSubmit = () => {
       // const data = await response.json();
       submitting.value = false;
 
-      if (data?.status) {
-        Swal.fire({
-          text: "Order created successfully!",
-          icon: "success",
-          confirmButtonText: "OK",
-        });
-        resetForm();
-        router.push(`/apps/items/one/print/${data.data.id}`);
-      } else {
-        Swal.fire({
-          text: "Order created successfully! on Offline",
-          icon: "success",
-          confirmButtonText: "OK",
-        });
+      if (navigator.onLine) {
         resetForm();
         router.push(`/apps/items/one/print/${data.data.id}`);
       }

@@ -60,6 +60,7 @@ import { ElButton, ElIcon, ElDialog } from "element-plus";
 import { Loading } from "@element-plus/icons-vue";
 import { useI18n } from "vue-i18n";
 import Swal from "sweetalert2";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const emit = defineEmits(["new"]);
 const { t } = useI18n();
@@ -111,27 +112,39 @@ const onSearchClient = async () => {
 
 const allowCredit = async (id) => {
   loading.value = true;
+
   try {
-    const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/clients/${id}/allow-credit`,
-      {
-        method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
+    const data = await offlineFetch({
+      url: `${import.meta.env.VITE_APP_API_URL_NEW}/clients/${id}/allow-credit`,
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
-    );
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.message);
-    }
-
-    Swal.fire({
-      icon: "success",
-      text: t("clientAllowed"),
-      confirmButtonText: t("okGotIt"),
     });
+
+    // old
+
+    //   const response = await fetch(
+    //     `${import.meta.env.VITE_APP_API_URL_NEW}/clients/${id}/allow-credit`,
+    //     {
+    //       method: "PATCH",
+    //       headers: {
+    //         Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    //       },
+    //     },
+    //   );
+
+    //   if (!response.ok) {
+    //     const errorData = await response.json();
+    //     throw new Error(errorData.message);
+    //   }
+
+    //   Swal.fire({
+    //     icon: "success",
+    //     text: t("clientAllowed"),
+    //     confirmButtonText: t("okGotIt"),
+    //   });
+
     emit("new");
 
     visible.value = false; // Close modal

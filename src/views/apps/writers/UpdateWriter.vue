@@ -169,6 +169,7 @@ import { useRouter, useRoute } from "vue-router";
 import { ElMessage } from "element-plus";
 import * as Yup from "yup";
 import { Loading } from "@element-plus/icons-vue";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const router = useRouter();
 const route = useRoute();
@@ -328,27 +329,41 @@ const onSubmitUpdate = async () => {
       category_id: formData.value.category_id,
     };
 
-    // Make API request
-    const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/products/${formData.value.id}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-        body: JSON.stringify(payload),
+    const data = await offlineFetch({
+      url: `${import.meta.env.VITE_APP_API_URL_NEW}/products/${formData.value.id}`,
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
-    );
+      body: JSON.stringify(payload),
+    });
 
-    const data = await response.json();
-
-    if (response.ok && data?.status) {
-      ElMessage.success(data.message || "تم تحديث المنتج بنجاح");
+    if (navigator.onLine) {
       router.push({ name: "apps-products-all" });
-    } else {
-      throw new Error(data?.message || "فشل في تحديث المنتج");
     }
+
+    // Make API request
+    // const response = await fetch(
+    //   `${import.meta.env.VITE_APP_API_URL_NEW}/products/${formData.value.id}`,
+    //   {
+    //     method: "PUT",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    //     },
+    //     body: JSON.stringify(payload),
+    //   },
+    // );
+
+    // const data = await response.json();
+
+    // if (response.ok && data?.status) {
+    //   ElMessage.success(data.message || "تم تحديث المنتج بنجاح");
+    //   router.push({ name: "apps-products-all" });
+    // } else {
+    //   throw new Error(data?.message || "فشل في تحديث المنتج");
+    // }
   } catch (error) {
     ElMessage.error(error.message || "حدث خطأ أثناء تحديث المنتج");
   } finally {

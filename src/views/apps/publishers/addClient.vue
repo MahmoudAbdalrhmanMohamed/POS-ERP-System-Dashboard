@@ -140,6 +140,7 @@ import * as Yup from "yup";
 import { useI18n } from "vue-i18n";
 import { ElButton, ElIcon } from "element-plus";
 import { Loading } from "@element-plus/icons-vue";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const showError = ref(false);
 const showErrorVal = ref();
@@ -216,36 +217,46 @@ const onSubmitAdd = async (values) => {
       city: values.city,
     };
 
-    const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/clients`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-        body: JSON.stringify(payload),
+    // const response = await fetch(
+    //   `${import.meta.env.VITE_APP_API_URL_NEW}/clients`,
+    //   {
+    //     method: "POST",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    //     },
+    //     body: JSON.stringify(payload),
+    //   },
+    // );
+
+    const data = await offlineFetch({
+      url: `${import.meta.env.VITE_APP_API_URL_NEW}/orders`,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
-    );
-    let data;
-    if (!response.ok) {
-      data = await response.json();
-      showError.value = true;
-      showErrorVal.value = data.message;
-    }
+      body: JSON.stringify(payload),
+    });
 
-    data = await response.json();
+    if (navigator.onLine) {
+      if (!data?.status) {
+        // data = await response.json();
+        showError.value = true;
+        showErrorVal.value = data.message;
+      }
 
-    if (response.ok && data?.status) {
-      showError.value = false;
-      // Emit the new client data
-      emit("client-added", {
-        id: data.data.id,
-        username: values.username,
-        phone: values.phone,
-        address: values.address,
-        city: values.city,
-      });
+      if (data?.status) {
+        showError.value = false;
+        // Emit the new client data
+        emit("client-added", {
+          id: data.data.id,
+          username: values.username,
+          phone: values.phone,
+          address: values.address,
+          city: values.city,
+        });
+      }
     }
   } catch (error) {
     showError.value = true;

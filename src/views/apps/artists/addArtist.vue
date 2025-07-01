@@ -71,6 +71,7 @@ import { useRouter } from "vue-router";
 import Swal from "sweetalert2/dist/sweetalert2.js";
 import { Field, Form as VForm, ErrorMessage } from "vee-validate";
 import * as Yup from "yup";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const router = useRouter();
 const loading = ref(false);
@@ -118,37 +119,50 @@ const onSubmit = async (values) => {
       payload.name = values[`name_${code}`];
     });
 
-    // Make API request
-    const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/categories`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-        body: JSON.stringify(payload),
+    const data = await offlineFetch({
+      url: `${import.meta.env.VITE_APP_API_URL_NEW}/categories`,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
-    );
+      body: JSON.stringify(payload),
+    });
 
-    const data = await response.json();
-
-    if (response.ok && data?.status) {
-      Swal.fire({
-        text: data.message || "Artist successfully added!",
-        icon: "success",
-        buttonsStyling: false,
-        confirmButtonText: "Ok, got it!",
-        heightAuto: false,
-        customClass: {
-          confirmButton: "btn fw-semibold btn-light-primary",
-        },
-      }).then(() => {
-        router.replace({ name: "apps-artists-all" });
-      });
-    } else {
-      throw new Error(data?.message || "Failed to add artist.");
+    if (navigator.onLine) {
+      router.replace({ name: "apps-artists-all" });
     }
+    // Make API request
+    // const response = await fetch(
+    //   `${import.meta.env.VITE_APP_API_URL_NEW}/categories`,
+    //   {
+    //     method: "POST",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    //     },
+    //     body: JSON.stringify(payload),
+    //   },
+    // );
+
+    // const data = await response.json();
+
+    // if (response.ok && data?.status) {
+    //   Swal.fire({
+    //     text: data.message || "Artist successfully added!",
+    //     icon: "success",
+    //     buttonsStyling: false,
+    //     confirmButtonText: "Ok, got it!",
+    //     heightAuto: false,
+    //     customClass: {
+    //       confirmButton: "btn fw-semibold btn-light-primary",
+    //     },
+    //   }).then(() => {
+    //     router.replace({ name: "apps-artists-all" });
+    //   });
+    // } else {
+    //   throw new Error(data?.message || "Failed to add artist.");
+    // }
   } catch (error) {
     Swal.fire({
       text: error.message || "Something went wrong!",

@@ -90,6 +90,7 @@ import { Field, Form as VForm, ErrorMessage } from "vee-validate";
 import * as Yup from "yup";
 import { useFetch } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
+import { offlineFetch } from "@/utils/offlineFetchQueue.js";
 
 const { locale } = useI18n();
 const router = useRouter();
@@ -107,6 +108,7 @@ const roleData = reactive({
 const fetchRoleData = async () => {
   try {
     loading.value = true;
+
     const { data: responseAr } = await useFetch(
       `${import.meta.env.VITE_APP_API_URL_MEGATRON}/roles/${route.params.updateRole}`,
       {
@@ -171,35 +173,54 @@ const onSubmitRole = async (values) => {
   }
 
   try {
-    const { data } = await useFetch(
-      `${import.meta.env.VITE_APP_API_URL_MEGATRON}/roles/${route.params.updateRole}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-        body: JSON.stringify({
-          name: {
-            en: values.nameInEnglish,
-            ar: values.nameInArabic,
-          },
-        }),
+    const data = await offlineFetch({
+      url: `${import.meta.env.VITE_APP_API_URL_MEGATRON}/roles/${route.params.updateRole}`,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("authToken")}`,
       },
-    ).json();
+      body: JSON.stringify({
+        name: {
+          en: values.nameInEnglish,
+          ar: values.nameInArabic,
+        },
+      }),
+    });
 
-    if (data.value && data.value.status) {
-      Swal.fire({
-        text: "Role successfully updated!",
-        icon: "success",
-        buttonsStyling: true,
-        confirmButtonText: "Ok, got it!",
-      }).then(() => {
-        router.replace({ name: "apps-roles-all" });
-      });
-    } else {
-      throw new Error(data.message || "Failed to update role.");
+    if (navigator.onLine) {
+      router.replace({ name: "apps-roles-all" });
     }
+
+    // const { data } = await useFetch(
+    //   `${import.meta.env.VITE_APP_API_URL_MEGATRON}/roles/${route.params.updateRole}`,
+    //   {
+    //     method: "PUT",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+    //     },
+    //     body: JSON.stringify({
+    //       name: {
+    //         en: values.nameInEnglish,
+    //         ar: values.nameInArabic,
+    //       },
+    //     }),
+    //   },
+    // ).json();
+
+    // if (data.value && data.value.status) {
+    //   Swal.fire({
+    //     text: "Role successfully updated!",
+    //     icon: "success",
+    //     buttonsStyling: true,
+    //     confirmButtonText: "Ok, got it!",
+    //   }).then(() => {
+    //     router.replace({ name: "apps-roles-all" });
+    //   });
+    // } else {
+    //   throw new Error(data.message || "Failed to update role.");
+    // }
   } catch (error) {
     Swal.fire({
       text: error.message || "Something went wrong!",
