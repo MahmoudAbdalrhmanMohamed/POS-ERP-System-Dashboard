@@ -541,8 +541,6 @@ const remoteClientSearch = async (query) => {
     clientSearchLoading.value = false;
   }
 };
-
-// test
 </script>
 
 <style scoped>
