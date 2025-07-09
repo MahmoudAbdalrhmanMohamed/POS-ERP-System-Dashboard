@@ -35,7 +35,7 @@
             <el-input-number
               v-model="formData.price"
               :min="0"
-              :step="1"
+              :step="0.1"
               controls-position="right"
               class="w-full"
             />
@@ -49,7 +49,7 @@
             <el-input-number
               v-model="formData.wholesale_price"
               :min="0"
-              :step="1"
+              :step="0.1"
               controls-position="right"
               class="w-full"
             />
@@ -257,7 +257,7 @@ onMounted(async () => {
         name: product.name,
         code: product.code,
         price: product.price,
-        wholesale_price: product.wholesale,
+        wholesale_price: Number(product.wholesale),
         quantity: product.quantity,
         size: product.size,
         warning: product.warning,

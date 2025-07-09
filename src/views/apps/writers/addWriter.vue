@@ -35,7 +35,7 @@
             <el-input-number
               v-model="formData.price"
               :min="0"
-              :step="1"
+              :step="0.1"
               controls-position="right"
               class="w-full"
             />
@@ -48,7 +48,7 @@
             <el-input-number
               v-model="formData.wholesale_price"
               :min="0"
-              :step="1"
+              :step="0.1"
               controls-position="right"
               class="w-full"
             />
