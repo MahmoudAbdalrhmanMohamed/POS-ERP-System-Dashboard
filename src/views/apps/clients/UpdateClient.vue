@@ -15,7 +15,7 @@
       </div>
 
       <!-- Client Information -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <!-- Username -->
         <div class="fv-row">
           <label class="form-label fs-6 fw-bold text-gray-900">{{
@@ -102,6 +102,22 @@
           </div>
         </div>
       </div>
+      <div class="fv-row mb-10 mt-4">
+        <label class="form-label fs-6 fw-bold text-gray-900">{{
+          $t("address")
+        }}</label>
+        <Field
+          name="address"
+          v-model="clientData.address"
+          class="form-control form-control-lg form-control-solid"
+          type="text"
+        />
+        <div class="fv-plugins-message-container">
+          <div class="fv-help-block">
+            <ErrorMessage name="address" />
+          </div>
+        </div>
+      </div>
 
       <!-- Submit Button -->
       <div class="text-center">
@@ -153,6 +169,7 @@ const clientData = reactive({
   phone: "",
   noOfOrders: 0,
   city: "",
+  address: "",
 });
 
 // Validation schema
@@ -165,6 +182,7 @@ const updateSchema = Yup.object().shape({
     .required(t("noOfOrdersRequired"))
     .min(0, t("noOfOrdersMustBePositive")),
   city: Yup.string().required(t("cityRequired")),
+  address: Yup.string().required(t("address")),
 });
 
 const egyptianCities = ref([
@@ -212,6 +230,7 @@ onMounted(async () => {
       clientData.phone = client.phone || "";
       clientData.noOfOrders = client.noOfOrders || 0;
       clientData.city = client.city || "";
+      clientData.address = client.address || "";
 
       loading.value = false;
     } else {
@@ -241,6 +260,7 @@ const onSubmitUpdate = async (values) => {
       phone: values.phone,
       noOfOrders: values.noOfOrders,
       city: values.city,
+      address: values.address,
     };
 
     const response = await fetch(
@@ -282,4 +302,5 @@ const onSubmitUpdate = async (values) => {
     }
   }
 };
+// test
 </script>

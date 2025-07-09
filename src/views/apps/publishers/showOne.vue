@@ -50,7 +50,7 @@
           <div><strong>عنوان:</strong> {{ order.client.address }}</div>
           <div><strong>رقم التليفون:</strong> {{ order.client.phone }}</div>
           <div><strong>كود العميل:</strong> {{ order.client.code }}</div>
-          <div><strong>رقم الفاتورة خاص به:</strong> {{ route.params.id }}</div>
+          <div><strong>رقم الفاتورة خاص به:</strong> {{ order.rank }}</div>
         </div>
       </div>
     </div>
@@ -91,8 +91,11 @@
           <tr>
             <td colspan="3" style="font-size: 15px">خدمة التوصيل</td>
             <td colspan="4" style="font-weight: bold">
-              {{ order.delivery > 0 ? order.delivery.toFixed(1) : "مجاناً" }}
-              جنيه
+              {{
+                order.delivery > 0
+                  ? order.delivery.toFixed(1) + " جنيه"
+                  : "مجاناً"
+              }}
             </td>
           </tr>
           <tr>
@@ -191,7 +194,7 @@ const formatDate = (dateString) => {
 };
 
 const devOptions = ref(["مناديب الدوك", "شحن محافظات خارجي"]);
-const devOption = ref('استلام المعرض');
+const devOption = ref("استلام المعرض");
 
 const emptyRows = computed(() => {
   const productCount = order.value?.products?.length || 0;

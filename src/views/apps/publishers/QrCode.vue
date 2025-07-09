@@ -1,6 +1,13 @@
 <template>
   <div>
-    <img :src="qrCodeUrl" alt="QR Code" class="w-24" v-if="qrCodeUrl" />
+    <img
+      :src="qrCodeUrl"
+      alt="QR Code"
+      class="w-24"
+      width="96px"
+      height="96px"
+      v-if="qrCodeUrl"
+    />
   </div>
 </template>
 

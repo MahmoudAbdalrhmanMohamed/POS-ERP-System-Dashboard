@@ -66,13 +66,7 @@
         :placeholder="$t('enterPhoneOrName')"
         :remote-method="remoteClientSearch"
         :loading="clientSearchLoading"
-        @visible-change="
-          (visible) =>
-            visible &&
-            clientSearchResults.length === 0 &&
-            remoteClientSearch('')
-        "
-        @scroll-to-bottom="loadMoreClients"
+        @popup-scroll="loadMoreClients"
       >
         <el-option
           v-for="item in clientSearchResults"
@@ -106,7 +100,8 @@
                   $t("searchProducts")
                 }}</label>
                 <el-select
-                  v-model="selectedProduct"
+                  v-model="selectedProducts"
+                  multiple
                   filterable
                   remote
                   reserve-keyword
@@ -114,7 +109,6 @@
                   :remote-method="searchItems"
                   :loading="searchLoading"
                   class="w-full"
-                  @change="handleProductSelect"
                   @popup-scroll="fetchMore"
                 >
                   <el-option
@@ -122,7 +116,6 @@
                     :key="item.id"
                     :label="`${item.name} (${item.code}) - ${item.price} EGP`"
                     :value="item.id"
-                    :item="item"
                   />
                   <el-option v-if="searchLoading" disabled :value="undefined">
                     <span class="loader small"></span>
@@ -136,6 +129,7 @@
                   </el-option>
                 </el-select>
               </div>
+
               <div class="w-32">
                 <label class="form-label fs-6 fw-bold text-gray-900">{{
                   $t("Quantity")
@@ -146,10 +140,11 @@
                   class="w-full"
                 />
               </div>
+
               <el-button
                 type="primary"
-                @click="addProduct"
-                :disabled="!selectedProduct"
+                @click="addProducts"
+                :disabled="selectedProducts.length === 0"
               >
                 {{ $t("addProduct") }}
               </el-button>
@@ -312,6 +307,7 @@ const productPage = ref(1);
 const productTotalPages = ref(1);
 const productSearchQuery = ref("");
 
+const selectedProducts = ref([]);
 // Egyptian cities list
 const egyptianCities = ref([
   t("Cairo"),
@@ -629,6 +625,32 @@ const loadMoreClients = async () => {
   } finally {
     clientSearchLoading.value = false;
   }
+};
+
+const addProducts = () => {
+  if (!selectedProducts.value.length) return;
+
+  selectedProducts.value.forEach((productId) => {
+    const product = searchResults.value.find((item) => item.id === productId);
+    if (product) {
+      // Avoid duplicate products in the table
+      const alreadyAdded = formData.value.products.some(
+        (p) => p.id === product.id,
+      );
+      if (!alreadyAdded) {
+        formData.value.products.push({
+          ...product,
+          quantity: productQuantity.value,
+          note: "",
+          price: product.price,
+        });
+      }
+    }
+  });
+
+  selectedProducts.value = [];
+  productQuantity.value = 1;
+  searchResults.value = [];
 };
 
 const handleProductSelect = (productId) => {
