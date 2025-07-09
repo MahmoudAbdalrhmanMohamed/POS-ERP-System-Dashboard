@@ -178,7 +178,7 @@
               </el-table-column>
               <el-table-column :label="$t('Total (EGP)')">
                 <template #default="{ row }">
-                  {{ (row.quantity * row.price) }}
+                  {{ row.quantity * row.price }}
                 </template>
               </el-table-column>
               <el-table-column :label="$t('Note')" width="200">
@@ -353,7 +353,7 @@ const rules = ref({
 
 // Search items from API
 const searchItems = async (query, reset = true) => {
-  if (reset) {
+  if (reset && query) {
     searchLoading.value = true;
     productPage.value = 1;
     productSearchQuery.value = query;
@@ -401,7 +401,7 @@ const removeItem = (index) => {
 
 // Calculate total for a single item
 const calculateTotal = (item) => {
-  return (item.quantity * item.price);
+  return item.quantity * item.price;
 };
 
 // Calculate grand total for all items
@@ -644,37 +644,7 @@ const addProducts = () => {
 
   selectedProducts.value = [];
   productQuantity.value = 1;
-  searchResults.value = [];
-};
-
-const handleProductSelect = (productId) => {
-  if (!productId) return;
-
-  // Find the selected product from search results
-  const product = searchResults.value.find((item) => item.id === productId);
-  if (product) {
-    selectedProduct.value = product;
-  }
-};
-
-// Add selected product to the table
-const addProduct = () => {
-  if (!selectedProduct.value) return;
-
-  // Create a new product object to avoid reference issues
-  const productToAdd = {
-    ...selectedProduct.value,
-    quantity: productQuantity.value,
-    note: "",
-    price: selectedProduct.value.price, // Ensure price is set
-  };
-
-  formData.value.products.push(productToAdd);
-
-  // Reset selection
-  selectedProduct.value = null;
-  productQuantity.value = 1;
-  searchResults.value = []; // Clear search results
+  // searchResults.value = [];
 };
 </script>
 

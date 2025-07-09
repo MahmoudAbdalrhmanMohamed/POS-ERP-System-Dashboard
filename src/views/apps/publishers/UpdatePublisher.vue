@@ -94,7 +94,8 @@
                   $t("searchProducts")
                 }}</label>
                 <el-select
-                  v-model="selectedProduct"
+                  v-model="selectedProducts"
+                  multiple
                   filterable
                   remote
                   reserve-keyword
@@ -102,7 +103,6 @@
                   :remote-method="searchItems"
                   :loading="searchLoading"
                   class="w-full"
-                  @change="handleProductSelect"
                   @popup-scroll="fetchMore"
                 >
                   <el-option
@@ -110,7 +110,6 @@
                     :key="item.id"
                     :label="`${item.name} (${item.code}) - ${item.price} EGP`"
                     :value="item.id"
-                    :item="item"
                   />
                   <el-option v-if="searchLoading" disabled :value="undefined">
                     <span class="loader small"></span>
@@ -177,7 +176,7 @@
               </el-table-column>
               <el-table-column :label="$t('Total (EGP)')">
                 <template #default="{ row }">
-                  {{ (row.quantity * row.price)}}
+                  {{ row.quantity * row.price }}
                 </template>
               </el-table-column>
               <el-table-column :label="$t('Note')" width="200">
@@ -292,6 +291,7 @@ const searchLoading = ref(false);
 const searchingClient = ref(false);
 const router = useRouter();
 const route = useRoute();
+const selectedProducts = ref([]);
 
 const selectedProduct = ref(null);
 const productQuantity = ref(1);
@@ -410,7 +410,7 @@ const fetchOrderData = async () => {
 
 // Search items from API
 const searchItems = async (query, reset = true) => {
-  if (reset) {
+  if (reset && query) {
     searchLoading.value = true;
     productPage.value = 1;
     productSearchQuery.value = query;
@@ -478,30 +478,30 @@ const handleProductSelect = (productId) => {
   }
 };
 
-const addProduct = () => {
-  if (!selectedProduct.value) return;
+const addProducts = () => {
+  if (!selectedProducts.value.length) return;
 
-  const productToAdd = {
-    ...selectedProduct.value,
-    quantity: productQuantity.value,
-    note: "",
-    price: selectedProduct.value.price,
-  };
+  selectedProducts.value.forEach((productId) => {
+    const product = searchResults.value.find((item) => item.id === productId);
+    if (product) {
+      // Avoid duplicate products in the table
+      const alreadyAdded = formData.value.products.some(
+        (p) => p.id === product.id,
+      );
+      if (!alreadyAdded) {
+        formData.value.products.push({
+          ...product,
+          quantity: productQuantity.value,
+          note: "",
+          price: product.price,
+        });
+      }
+    }
+  });
 
-  const existingIndex = formData.value.products.findIndex(
-    (item) => item.id === productToAdd.id,
-  );
-
-  if (existingIndex >= 0) {
-    formData.value.products[existingIndex].quantity += productToAdd.quantity;
-    calculateTotal(formData.value.products[existingIndex]);
-  } else {
-    formData.value.products.push(productToAdd);
-  }
-
-  selectedProduct.value = null;
+  selectedProducts.value = [];
   productQuantity.value = 1;
-  searchResults.value = [];
+  // searchResults.value = [];
 };
 
 const removeItem = (index) => {
@@ -509,7 +509,7 @@ const removeItem = (index) => {
 };
 
 const calculateTotal = (item) => {
-  return (item.quantity * item.price);
+  return item.quantity * item.price;
 };
 
 const calculateGrandTotal = () => {
