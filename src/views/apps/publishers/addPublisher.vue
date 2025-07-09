@@ -16,13 +16,7 @@
             :placeholder="$t('enterPhoneOrName')"
             :remote-method="remoteClientSearch"
             :loading="clientSearchLoading"
-            @visible-change="
-              (visible) =>
-                visible &&
-                clientSearchResults.length === 0 &&
-                remoteClientSearch('')
-            "
-            @scroll-to-bottom="loadMoreClients"
+            @popup-scroll="loadMoreClients"
           >
             <el-option
               v-for="item in clientSearchResults"
@@ -184,7 +178,7 @@
               </el-table-column>
               <el-table-column :label="$t('Total (EGP)')">
                 <template #default="{ row }">
-                  {{ (row.quantity * row.price).toFixed(0) }}
+                  {{ (row.quantity * row.price) }}
                 </template>
               </el-table-column>
               <el-table-column :label="$t('Note')" width="200">
@@ -407,7 +401,7 @@ const removeItem = (index) => {
 
 // Calculate total for a single item
 const calculateTotal = (item) => {
-  return (item.quantity * item.price).toFixed(2);
+  return (item.quantity * item.price);
 };
 
 // Calculate grand total for all items
@@ -418,7 +412,7 @@ const calculateGrandTotal = () => {
   );
   const total = itemsTotal - formData.value.discount + formData.value.delivery;
   formData.value.total = total; // Update the total in form data
-  return total.toFixed(0);
+  return total;
 };
 const calculateSubTotal = () => {
   const itemsTotal = formData.value.products.reduce(
@@ -426,7 +420,7 @@ const calculateSubTotal = () => {
     0,
   );
   const total = itemsTotal;
-  return total.toFixed(0);
+  return total;
 };
 
 // Modify onSubmit to handle both cases

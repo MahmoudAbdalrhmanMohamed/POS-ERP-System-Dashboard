@@ -177,7 +177,7 @@
               </el-table-column>
               <el-table-column :label="$t('Total (EGP)')">
                 <template #default="{ row }">
-                  {{ (row.quantity * row.price).toFixed(0) }}
+                  {{ (row.quantity * row.price)}}
                 </template>
               </el-table-column>
               <el-table-column :label="$t('Note')" width="200">
@@ -509,7 +509,7 @@ const removeItem = (index) => {
 };
 
 const calculateTotal = (item) => {
-  return (item.quantity * item.price).toFixed(2);
+  return (item.quantity * item.price);
 };
 
 const calculateGrandTotal = () => {
@@ -519,7 +519,7 @@ const calculateGrandTotal = () => {
   );
   const total = itemsTotal - formData.value.discount + formData.value.delivery;
   formData.value.total = total;
-  return total.toFixed(0);
+  return total;
 };
 
 const calculateSubTotal = () => {
@@ -527,7 +527,7 @@ const calculateSubTotal = () => {
     (sum, item) => sum + item.quantity * item.price,
     0,
   );
-  return itemsTotal.toFixed(0);
+  return itemsTotal;
 };
 
 const onSubmitUpdate = () => {
