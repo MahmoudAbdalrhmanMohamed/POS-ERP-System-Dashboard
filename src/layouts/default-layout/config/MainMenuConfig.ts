@@ -27,7 +27,7 @@ const MainMenuConfig: Array<MenuItem> = [
     pages: [
       {
         sectionTitle: "orders",
-        route: "/items",
+        route: "/orders",
         keenthemesIcon: "technology-3",
         bootstrapIcon: "bi-printer",
         sub: [
@@ -170,7 +170,6 @@ const MainMenuConfig: Array<MenuItem> = [
         ],
       },
 
-     
       {
         heading: "allowCredits",
         route: "/apps/clients/all/with",
