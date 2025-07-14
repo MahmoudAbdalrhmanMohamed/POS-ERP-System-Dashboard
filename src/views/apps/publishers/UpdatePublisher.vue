@@ -135,8 +135,8 @@
               </div>
               <el-button
                 type="primary"
-                @click="addProduct"
-                :disabled="!selectedProduct"
+                @click="addProducts"
+                :disabled="!selectedProducts.length"
               >
                 {{ $t("addProduct") }}
               </el-button>
@@ -467,15 +467,6 @@ const handleClientAdded = (newClient) => {
   formData.value.client_id = newClient.id;
   showAddClientDialog.value = false;
   clientSearchResults.value = [newClient];
-};
-
-const handleProductSelect = (productId) => {
-  if (!productId) return;
-
-  const product = searchResults.value.find((item) => item.id === productId);
-  if (product) {
-    selectedProduct.value = product;
-  }
 };
 
 const addProducts = () => {
